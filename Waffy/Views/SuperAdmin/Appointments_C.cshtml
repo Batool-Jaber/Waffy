@@ -1,0 +1,661 @@
+﻿@model Waffy.Models.ViewModels.SuperAdminAppointmentsViewModel
+@{
+     Layout = "~/Views/SuperAdmin/_SuperAdminLayout.cshtml";
+    ViewData["Title"]             = "Waffy — Super Admin | Appointments";
+    ViewData["ActiveSection"]     = "clinics";
+    ViewData["ActivePage"]        = "appointments";
+    ViewData["PageTitle"]         = "Appointments";
+    ViewData["BreadcrumbParent"]  = "Management";
+    ViewData["BreadcrumbCurrent"] = "Appointments";
+    var adminName     = ViewBag.AdminName     as string ?? "Admin";
+    var adminInitials = ViewBag.AdminInitials as string ?? "AD";
+    var walletBalance = (decimal)(ViewBag.SuperAdminWalletBalance ?? 0m);
+var superCliq = ViewBag.SuperAdminCliqNumber as string ?? "";
+var depositAmount = (decimal)(ViewBag.DepositAmount ?? 5.00m);
+}
+
+<style>
+.wallet-grid {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 18px;
+}
+
+.wallet-card {
+    background: var(--card, #fffdf9);
+    border: 1.5px solid var(--line, #e8ddd0);
+    border-radius: 18px;
+    padding: 16px 18px;
+    box-shadow: 0 6px 18px rgba(90,75,49,.08);
+}
+
+.wallet-title {
+    font-size: .78rem;
+    font-weight: 900;
+    color: var(--muted, #7b6c58);
+    margin-bottom: 6px;
+}
+
+.wallet-value {
+    font-family: 'Fredoka', sans-serif;
+    font-size: 1.45rem;
+    font-weight: 700;
+    color: var(--gd, #5f7430);
+}
+
+.wallet-sub {
+    font-size: .76rem;
+    font-weight: 700;
+    color: var(--muted, #7b6c58);
+    margin-top: 4px;
+}
+
+.cliq-form {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.cliq-input {
+    flex: 1;
+    padding: 9px 11px;
+    border-radius: 10px;
+    border: 1.5px solid var(--line, #e8ddd0);
+    background: var(--soft, #fbf6f1);
+    font-family: 'Nunito', sans-serif;
+    font-weight: 800;
+    color: var(--text, #45382e);
+    outline: none;
+}
+
+.cliq-input:focus {
+    border-color: var(--gd, #7d953d);
+}
+
+.pay-ref {
+    display: inline-flex;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #fff8e1;
+    color: #9b6000;
+    border: 1px solid #fde68a;
+    font-size: .72rem;
+    font-weight: 900;
+    margin-top: 3px;
+}
+
+.confirm-cliq-box {
+    margin-top: 8px;
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.note-mini {
+    min-width: 150px;
+    flex: 1;
+    padding: 7px 9px;
+    border-radius: 9px;
+    border: 1.5px solid var(--line, #e8ddd0);
+    background: #fff;
+    font-family: 'Nunito', sans-serif;
+    font-size: .76rem;
+    font-weight: 700;
+}
+
+.btn-confirm-cliq {
+    border: none;
+    border-radius: 9px;
+    padding: 7px 10px;
+    background: linear-gradient(180deg, #9ab451, #7d953d);
+    color: white;
+    font-size: .76rem;
+    font-weight: 900;
+    cursor: pointer;
+}
+
+.btn-confirm-cliq:hover {
+    opacity: .9;
+}
+
+.status-pay-wait {
+    background: #fff8e1;
+    color: #9b6000;
+    border: 1px solid #fde68a;
+    border-radius: 8px;
+    padding: 2px 8px;
+    font-size: .72rem;
+    font-weight: 900;
+}
+
+@@media(max-width: 900px) {
+    .wallet-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+<main class="wa-main" id="waMain">
+
+    <section class="page-hero">
+        <div>
+            <h1>Clinic Appointments</h1>
+            <p>Monitor all appointments, deposits, and statuses across all clinics.</p>
+        </div>
+        <div class="page-hero-actions">
+            <button class="btn btn-outline btn-sm" onclick="exportAppts()">📥 Export</button>
+        </div>
+    </section>
+    @if (ViewBag.Success != null)
+{
+    <div style="background:#edf7e8;border:1px solid #bccc7e;color:#5f7430;
+                border-radius:14px;padding:12px 16px;margin-bottom:16px;
+                font-weight:800;">
+        @ViewBag.Success
+    </div>
+}
+@if (ViewBag.Error != null)
+{
+    <div style="background:#faece8;border:1px solid rgba(200,106,92,.3);color:#c86a5c;
+                border-radius:14px;padding:12px 16px;margin-bottom:16px;
+                font-weight:800;">
+        @ViewBag.Error
+    </div>
+}
+
+<div class="wallet-grid">
+    <div class="wallet-card">
+        <div class="wallet-title">💼 Super Admin Wallet</div>
+        <div class="wallet-value">@walletBalance.ToString("F2") JOD</div>
+        <div class="wallet-sub">All appointment deposits are held here until refund or no-show retention.</div>
+    </div>
+
+    <div class="wallet-card">
+        <div class="wallet-title">📱 Super Admin CliQ Number</div>
+        <div class="wallet-value" style="font-size:1.05rem;">
+            @(string.IsNullOrWhiteSpace(superCliq) ? "Not set" : superCliq)
+        </div>
+        <div class="wallet-sub">This number appears to users when they select CliQ.</div>
+
+        <form asp-controller="SuperAdmin" asp-action="UpdateAppointmentCliqNumber" method="post" class="cliq-form">
+            @Html.AntiForgeryToken()
+            <input class="cliq-input" name="cliqNumber" value="@superCliq" placeholder="Enter Super Admin CliQ number" />
+            <button class="btn-confirm-cliq" type="submit">Save</button>
+        </form>
+    </div>
+
+    <div class="wallet-card">
+        <div class="wallet-title">🧾 Deposit Amount</div>
+        <div class="wallet-value">@depositAmount.ToString("F2") JOD</div>
+        <div class="wallet-sub">Returned if cancelled before 24h or if the patient attends.</div>
+    </div>
+</div>
+    <div class="page-body">
+
+        <!-- KPIs -->
+        <div class="kpi-grid kpi-grid-4">
+            <div class="kpi-card c1">
+                <div class="kpi-ico green">📅</div>
+                <div class="kpi-val">@Model.TotalCount</div>
+                <div class="kpi-label">Total Appointments</div>
+                <div class="kpi-chip chip-green">All time</div>
+            </div>
+            <div class="kpi-card c2">
+                <div class="kpi-ico yellow">⏳</div>
+                <div class="kpi-val">@Model.PendingCount</div>
+                <div class="kpi-label">Pending</div>
+                <div class="kpi-chip chip-yellow">Awaiting action</div>
+            </div>
+            <div class="kpi-card c3">
+                <div class="kpi-ico blue">✅</div>
+                <div class="kpi-val">@Model.ConfirmedCount</div>
+                <div class="kpi-label">Confirmed</div>
+                <div class="kpi-chip chip-blue">Upcoming visits</div>
+            </div>
+            <div class="kpi-card c4">
+                <div class="kpi-ico green">🏁</div>
+                <div class="kpi-val">@Model.CompletedCount</div>
+                <div class="kpi-label">Completed</div>
+                <div class="kpi-chip chip-green">Successful visits</div>
+            </div>
+        </div>
+
+        <!-- Deposit Stats -->
+        <div class="kpi-grid kpi-grid-4" style="margin-top:-6px;">
+            <div class="kpi-card" style="border-color:rgba(200,106,92,.2);">
+                <div class="kpi-ico red">❌</div>
+                <div class="kpi-val">@Model.CancelledCount</div>
+                <div class="kpi-label">Cancelled</div>
+                <div class="kpi-chip chip-red">@Model.NoShowCount no-shows</div>
+            </div>
+            <div class="kpi-card" style="border-color:rgba(47,158,95,.2);">
+                <div class="kpi-ico green">💳</div>
+                <div class="kpi-val" style="font-size:1.2rem;">@Model.TotalDepositsCollected.ToString("F2") JOD</div>
+                <div class="kpi-label">Deposits Collected</div>
+                <div class="kpi-chip chip-green">Total paid deposits</div>
+            </div>
+            <div class="kpi-card" style="border-color:rgba(90,158,207,.2);">
+                <div class="kpi-ico blue">💰</div>
+                <div class="kpi-val" style="font-size:1.2rem;">@Model.TotalDepositsReturned.ToString("F2") JOD</div>
+                <div class="kpi-label">Deposits Returned</div>
+                <div class="kpi-chip chip-blue">Refunded to users</div>
+            </div>
+            <div class="kpi-card" style="border-color:rgba(155,96,0,.2);">
+                <div class="kpi-ico" style="color:#9b6000;">🔒</div>
+                <div class="kpi-val" style="font-size:1.2rem;color:#9b6000;">@Model.TotalDepositsRetained.ToString("F2") JOD</div>
+                <div class="kpi-label">Deposits Retained</div>
+                <div class="kpi-chip" style="background:#fff9f0;color:#9b6000;">No-show penalty</div>
+            </div>
+        </div>
+
+        <!-- Filters -->
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+            <div class="search-wrap" style="flex:1 1 260px;">
+                <span style="color:var(--text-muted)">🔍</span>
+                <input type="text" id="searchInput"
+                       placeholder="Search by patient, clinic, doctor..."
+                       oninput="renderTable()"/>
+            </div>
+            <select class="sel-wrap" style="width:auto;min-width:150px;" id="statusFilter" onchange="renderTable()">
+                <option value="">All Statuses</option>
+<option value="pendingclinicassignment">⏳ Pending Clinic Assignment</option>
+<option value="pendingdoctorapproval">⏳ Pending Doctor Approval</option>
+<option value="pendingpaymentverification">📱 Pending CliQ Verification</option>
+<option value="confirmed">✅ Confirmed</option>
+<option value="completed">🏁 Completed</option>
+<option value="cancelled">❌ Cancelled</option>
+<option value="noshow">🚫 No-Show</option>
+            </select>
+            <select class="sel-wrap" style="width:auto;min-width:160px;" id="clinicFilter" onchange="renderTable()">
+                <option value="">All Clinics</option>
+                @foreach (var c in Model.AvailableClinics)
+                {
+                    <option value="@c.Name.ToLower()">@c.Name</option>
+                }
+            </select>
+            <select class="sel-wrap" style="width:auto;min-width:140px;" id="payFilter" onchange="renderTable()">
+                <option value="">All Payment Methods</option>
+                <option value="wallet">💚 Wallet</option>
+                <option value="cliq">📱 CliQ</option>
+            </select>
+            <button class="btn btn-outline btn-sm" onclick="resetFilters()">Reset</button>
+        </div>
+
+        <!-- Chips -->
+      <div class="chips-row" id="chipsRow">
+    <button class="filter-chip active" data-f="" onclick="setChip(this)">All <span id="chipAll"></span></button>
+    <button class="filter-chip" data-f="pending" onclick="setChip(this)">⏳ Pending <span id="chipPending"></span></button>
+    <button class="filter-chip" data-f="pendingpaymentverification" onclick="setChip(this)">📱 Pending CliQ <span id="chipCliqPending"></span></button>
+    <button class="filter-chip" data-f="confirmed" onclick="setChip(this)">✅ Confirmed <span id="chipConfirmed"></span></button>
+    <button class="filter-chip" data-f="completed" onclick="setChip(this)">🏁 Completed <span id="chipCompleted"></span></button>
+    <button class="filter-chip" data-f="cancelled" onclick="setChip(this)">❌ Cancelled <span id="chipCancelled"></span></button>
+    <button class="filter-chip" data-f="noshow" onclick="setChip(this)">🚫 No-Show <span id="chipNoShow"></span></button>
+</div>
+
+        <!-- Table -->
+        <div class="table-card">
+            <div class="table-head-bar">
+                <div class="table-head-title">All Appointments</div>
+                <div style="display:flex;gap:8px;align-items:center;">
+                    <span class="table-count" id="tableCount"></span>
+                    <select class="sel-wrap" style="height:36px;font-size:.78rem;width:auto;min-width:160px;"
+                            onchange="sortAppts(this.value)">
+                        <option value="newest">Newest First</option>
+                        <option value="date">By Date</option>
+                        <option value="clinic">By Clinic</option>
+                        <option value="status">By Status</option>
+                    </select>
+                </div>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Patient</th>
+                            <th>Pet</th>
+                            <th>Clinic / Doctor</th>
+                            <th>Date & Time</th>
+                            <th>Service</th>
+                            <th>Payment</th>
+                            <th>Deposit</th>
+<th>Status</th>
+<th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="apptsTBody"></tbody>
+                </table>
+            </div>
+            <div class="pagination-bar">
+                <div class="pag-info" id="pagInfo"></div>
+                <div class="pag-pages" id="pagPages"></div>
+            </div>
+        </div>
+
+    </div>
+</main>
+
+</div>
+
+<!-- ══ DETAIL PANEL ══ -->
+<div class="detail-overlay" id="apptDetailPanel">
+    <div class="detail-panel" style="max-width:680px;">
+        <div class="dp-header">
+            <div class="dp-title" id="dpTitle">📅 Appointment Details</div>
+            <button class="dp-close" onclick="closeM('apptDetailPanel')">✕</button>
+        </div>
+        <div class="dp-body" id="dpBody"></div>
+        <div class="dp-footer">
+            <button class="btn btn-outline btn-sm" onclick="closeM('apptDetailPanel')">Close</button>
+        </div>
+    </div>
+</div>
+
+
+@section PageScripts {
+<script>
+/* ═══════════════════════════════════════════════════
+   SERVER DATA
+═══════════════════════════════════════════════════ */
+const appts = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
+
+    Model.Appointments.Select(a => new {
+        id           = a.Id,
+        patient      = a.UserFullName ?? "—",
+        patientPhone = a.UserPhone ?? "—",
+        pet          = a.PetName ?? "—",
+        petSpecies   = a.PetSpecies ?? "—",
+        clinic       = a.ClinicName,
+        doctor       = a.DoctorName,
+        date         = a.AppointmentDate.ToString("yyyy-MM-dd"),
+        dateDisplay  = a.AppointmentDate.ToString("dd MMM yyyy"),
+        time         = a.StartTime.ToString(@"hh\:mm"),
+        service      = a.ServiceName ?? "General Checkup",
+        status       = a.Status.ToLower(),
+        statusLabel  = a.Status,
+        payMethod    = a.DepositPayMethod ?? "—",
+        depositPaid  = a.DepositPaid,
+        depositRet   = a.DepositReturned,
+        depositAmt   = a.DepositAmount,
+        urgency      = a.UrgencyLevel ?? "Normal",
+        cancelReason = a.CancellationReason ?? "",
+        cliqRef      = a.CliqReference ?? "",
+        createdAt    = a.CreatedAt.ToString("dd MMM yyyy")
+    })
+));
+const antiForgeryToken =
+    document.querySelector('input[name="__RequestVerificationToken"]')?.value || '';
+/* ═══ STATE ═══ */
+let currentSort = 'newest';
+let currentChip = '';
+let currentPage = 1;
+const PAGE_SIZE = 10;
+
+/* ═══ HELPERS ═══ */
+function statusBadge(s) {
+    const m = {
+        confirmed:                 ['badge-success',  '✅ Confirmed'],
+        completed:                 ['badge-info',     '🏁 Completed'],
+        cancelled:                 ['badge-danger',   '❌ Cancelled'],
+        noshow:                    ['badge-danger',   '🚫 No-Show'],
+       pendingclinicassignment:   ['badge-warning',  '⏳ Clinic Assignment'],
+pendingdoctorapproval:     ['badge-warning',  '⏳ Doctor Approval'],
+pendingpaymentverification:['badge-warning',  '📱 CliQ Verification']
+    };
+    const [cls, lbl] = m[s] || ['badge-muted', s];
+    return `<span class="badge ${cls}">${lbl}</span>`;
+}
+
+function depositBadge(a) {
+    if (!a.depositPaid)
+        return `<span style="font-size:.72rem;font-weight:800;color:var(--text-muted);">— not paid</span>`;
+    if (a.depositRet)
+        return `<span style="font-size:.72rem;font-weight:800;color:var(--success);background:var(--success-soft);padding:2px 7px;border-radius:20px;">↩️ Returned</span>`;
+    if (a.status === 'noshow')
+        return `<span style="font-size:.72rem;font-weight:800;color:#9b6000;background:#fff9f0;padding:2px 7px;border-radius:20px;">🔒 Retained</span>`;
+    return `<span style="font-size:.72rem;font-weight:800;color:var(--success);background:var(--success-soft);padding:2px 7px;border-radius:20px;">✅ ${a.depositAmt.toFixed(2)} JOD</span>`;
+}
+
+function petEmoji(sp) {
+    const m = {dog:'🐕',cat:'🐈',bird:'🐦',rabbit:'🐇',fish:'🐠',hamster:'🐹'};
+    return m[sp?.toLowerCase()] || '🐾';
+}
+
+/* ═══ FILTER ═══ */
+function isPending(s) {
+    return [
+        'pendingclinicassignment',
+        'pendingdoctorapproval',
+        'pendingpaymentverification'
+    ].includes(s);
+}
+
+function getFiltered() {
+    const q  = (document.getElementById('searchInput')?.value || '').toLowerCase();
+    const sf = document.getElementById('statusFilter')?.value || '';
+    const cf = document.getElementById('clinicFilter')?.value || '';
+    const pf = document.getElementById('payFilter')?.value || '';
+
+    return appts.filter(a => {
+        const mQ  = !q || [a.patient, a.clinic, a.doctor, a.pet, a.service]
+                         .some(v => v.toLowerCase().includes(q));
+        const mS  = sf ? a.status === sf : true;
+        const mCh = !currentChip ? true
+                   : currentChip === 'pending' ? isPending(a.status)
+                   : a.status === currentChip;
+        const mC  = cf ? a.clinic.toLowerCase().includes(cf) : true;
+        const mP  = pf ? (a.payMethod?.toLowerCase() || '').includes(pf) : true;
+        return mQ && mS && mCh && mC && mP;
+    }).sort((a, b) => {
+        if (currentSort === 'date')   return new Date(b.date) - new Date(a.date);
+        if (currentSort === 'clinic') return a.clinic.localeCompare(b.clinic);
+        if (currentSort === 'status') return a.status.localeCompare(b.status);
+        return new Date(b.createdAt) - new Date(a.createdAt);
+    });
+}
+
+/* ═══ RENDER TABLE ═══ */
+function renderTable() {
+    const data  = getFiltered();
+    const total = data.length;
+    const pages = Math.ceil(total / PAGE_SIZE) || 1;
+    if (currentPage > pages) currentPage = 1;
+    const slice = data.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+    const tbody = document.getElementById('apptsTBody');
+
+    tbody.innerHTML = slice.length ? slice.map(a => `
+        <tr style="cursor:pointer;" onclick="openDetail(${a.id})">
+            <td style="font-size:.76rem;color:var(--text-muted);font-weight:700;">#${a.id}</td>
+            <td>
+                <div class="cell-title">${a.patient}</div>
+                <div class="cell-sub">${a.patientPhone}</div>
+            </td>
+            <td>
+                <div style="display:flex;align-items:center;gap:5px;">
+                    <span style="font-size:1.1rem;">${petEmoji(a.petSpecies)}</span>
+                    <div>
+                        <div class="cell-title">${a.pet}</div>
+                        <div class="cell-sub">${a.petSpecies}</div>
+                    </div>
+                </div>
+            </td>
+            <td>
+                <div class="cell-title">🏥 ${a.clinic}</div>
+                <div class="cell-sub">👨‍⚕️ Dr. ${a.doctor}</div>
+            </td>
+            <td>
+                <div class="cell-title">📅 ${a.dateDisplay}</div>
+                <div class="cell-sub">🕐 ${a.time}</div>
+            </td>
+            <td style="font-size:.8rem;font-weight:700;color:var(--text-2);">${a.service}</td>
+           <td style="font-size:.78rem;font-weight:800;color:var(--text-muted);">
+    <div>${a.payMethod || '—'}</div>
+    ${a.payMethod?.toLowerCase() === 'cliq' && a.cliqRef
+        ? `<div class="pay-ref">Ref: ${a.cliqRef}</div>`
+        : ''}
+</td>
+<td>${depositBadge(a)}</td>
+<td>${statusBadge(a.status)}</td>
+<td onclick="event.stopPropagation();">
+    ${a.status === 'pendingpaymentverification' && a.payMethod?.toLowerCase() === 'cliq' && !a.depositPaid ? `
+      <form action="/SuperAdmin/ConfirmAppointmentCliqPayment"
+      method="post"
+      class="confirm-cliq-box"
+      onclick="event.stopPropagation();">
+
+    <input name="__RequestVerificationToken" type="hidden" value="${antiForgeryToken}">
+    <input type="hidden" name="id" value="${a.id}">
+
+    <input class="note-mini"
+           name="enteredReference"
+           placeholder="Enter CliQ note code"
+           required>
+
+    <input class="note-mini"
+           name="note"
+           placeholder="Optional admin note">
+
+    <button type="submit" class="btn-confirm-cliq">✅ Confirm CliQ</button>
+</form>
+    ` : `<span style="font-size:.72rem;color:var(--text-muted);font-weight:800;">—</span>`}
+</td>
+        </tr>
+    `).join('')
+    : `<tr><td colspan="10" style="text-align:center;padding:32px;color:var(--text-muted);font-weight:700;">No appointments found.</td></tr>`;
+
+    /* pagination */
+    document.getElementById('pagInfo').textContent =
+        total === 0 ? 'No appointments found'
+        : `Showing ${(currentPage-1)*PAGE_SIZE+1}–${Math.min(currentPage*PAGE_SIZE,total)} of ${total} appointments`;
+
+    const pagEl = document.getElementById('pagPages');
+    pagEl.innerHTML = '';
+    if (pages > 1) {
+        const addBtn = (lbl, pg, active=false, dis=false) => {
+            const b = document.createElement('button');
+            b.className = 'pag-btn' + (active ? ' active' : '');
+            b.textContent = lbl; b.disabled = dis;
+            b.onclick = () => { currentPage = pg; renderTable(); };
+            pagEl.appendChild(b);
+        };
+        addBtn('‹', currentPage-1, false, currentPage===1);
+        for (let i=1;i<=pages;i++){
+            if (pages>7&&i>2&&i<pages-1&&Math.abs(i-currentPage)>1){
+                if(i===3||i===pages-2){const s=document.createElement('button');s.className='pag-btn';s.textContent='…';s.disabled=true;pagEl.appendChild(s);}
+                continue;
+            }
+            addBtn(i, i, i===currentPage);
+        }
+        addBtn('›', currentPage+1, false, currentPage===pages);
+    }
+
+    /* chip counts */
+    document.getElementById('chipAll').textContent       = `(${appts.length})`;
+    document.getElementById('chipPending').textContent   = `(${appts.filter(a=>isPending(a.status)).length})`;
+document.getElementById('chipCliqPending').textContent = `(${appts.filter(a=>a.status==='pendingpaymentverification').length})`;
+document.getElementById('chipConfirmed').textContent = `(${appts.filter(a=>a.status==='confirmed').length})`;
+    document.getElementById('chipCompleted').textContent = `(${appts.filter(a=>a.status==='completed').length})`;
+    document.getElementById('chipCancelled').textContent = `(${appts.filter(a=>a.status==='cancelled').length})`;
+    document.getElementById('chipNoShow').textContent    = `(${appts.filter(a=>a.status==='noshow').length})`;
+    document.getElementById('tableCount').textContent    = total + ' appointments';
+}
+
+/* ═══ DETAIL PANEL ═══ */
+function openDetail(id) {
+    const a = appts.find(x => x.id === id);
+    if (!a) return;
+    document.getElementById('dpTitle').textContent = `📅 Appointment #${a.id}`;
+    document.getElementById('dpBody').innerHTML = `
+        <div class="dp-profile">
+            <div class="dp-avatar" style="font-size:2rem;">${petEmoji(a.petSpecies)}</div>
+            <div style="flex:1;">
+                <div class="dp-name">${a.service}</div>
+                <div class="dp-meta">${a.clinic} · Dr. ${a.doctor}</div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
+                    ${statusBadge(a.status)}
+                    ${a.urgency === 'Urgent' ? '<span class="badge badge-danger">🔴 Urgent</span>' : ''}
+                </div>
+            </div>
+        </div>
+        <div class="dp-section">
+            <div class="dp-section-title">Patient & Pet</div>
+            <div class="dp-grid">
+                <div class="dp-info-item"><div class="dp-info-label">Patient</div><div class="dp-info-val">${a.patient}</div></div>
+                <div class="dp-info-item"><div class="dp-info-label">Phone</div><div class="dp-info-val">${a.patientPhone}</div></div>
+                <div class="dp-info-item"><div class="dp-info-label">Pet</div><div class="dp-info-val">${petEmoji(a.petSpecies)} ${a.pet} (${a.petSpecies})</div></div>
+                <div class="dp-info-item"><div class="dp-info-label">Booked On</div><div class="dp-info-val">${a.createdAt}</div></div>
+            </div>
+        </div>
+        <div class="dp-section">
+            <div class="dp-section-title">Appointment Info</div>
+            <div class="dp-grid">
+                <div class="dp-info-item"><div class="dp-info-label">Clinic</div><div class="dp-info-val">🏥 ${a.clinic}</div></div>
+                <div class="dp-info-item"><div class="dp-info-label">Doctor</div><div class="dp-info-val">👨‍⚕️ Dr. ${a.doctor}</div></div>
+                <div class="dp-info-item"><div class="dp-info-label">Date</div><div class="dp-info-val">📅 ${a.dateDisplay}</div></div>
+                <div class="dp-info-item"><div class="dp-info-label">Time</div><div class="dp-info-val">🕐 ${a.time}</div></div>
+                <div class="dp-info-item"><div class="dp-info-label">Service</div><div class="dp-info-val">${a.service}</div></div>
+                <div class="dp-info-item"><div class="dp-info-label">Urgency</div><div class="dp-info-val">${a.urgency}</div></div>
+            </div>
+        </div>
+        <div class="dp-section">
+            <div class="dp-section-title">Deposit & Payment</div>
+            <div class="dp-grid">
+                <div class="dp-info-item"><div class="dp-info-label">Method</div><div class="dp-info-val">${a.payMethod || '—'}</div></div>
+                <div class="dp-info-item"><div class="dp-info-label">Amount</div><div class="dp-info-val">${a.depositAmt.toFixed(2)} JOD</div></div>
+                <div class="dp-info-item"><div class="dp-info-label">Paid</div><div class="dp-info-val">${a.depositPaid ? '✅ Yes' : '❌ No'}</div></div>
+                <div class="dp-info-item"><div class="dp-info-label">Returned</div><div class="dp-info-val">${a.depositRet ? '✅ Yes' : '—'}</div></div>
+                ${a.cliqRef ? `<div class="dp-info-item"><div class="dp-info-label">CliQ Ref</div><div class="dp-info-val">${a.cliqRef}</div></div>` : ''}
+            </div>
+        </div>
+        ${a.cancelReason ? `
+        <div class="dp-section">
+            <div class="dp-section-title">Cancellation</div>
+            <div style="background:var(--danger-soft);border:1px solid rgba(200,106,92,.2);border-radius:10px;padding:12px;font-size:.82rem;font-weight:700;color:var(--danger);">
+                ❌ ${a.cancelReason}
+            </div>
+        </div>` : ''}
+    `;
+    openM('apptDetailPanel');
+}
+
+/* ═══ FILTER / SORT ═══ */
+function setChip(btn) {
+    document.querySelectorAll('#chipsRow .filter-chip').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+    currentChip = btn.dataset.f;
+    document.getElementById('statusFilter').value = '';
+    currentPage = 1;
+    renderTable();
+}
+function sortAppts(v) { currentSort = v; currentPage = 1; renderTable(); }
+function resetFilters() {
+    document.getElementById('searchInput').value = '';
+    document.getElementById('statusFilter').value = '';
+    document.getElementById('clinicFilter').value = '';
+    document.getElementById('payFilter').value = '';
+    currentChip = ''; currentPage = 1;
+    document.querySelectorAll('#chipsRow .filter-chip').forEach((c,i) => c.classList.toggle('active', i===0));
+    renderTable();
+}
+function exportAppts() { toast('Exporting ' + getFiltered().length + ' appointments...', 'success'); }
+
+/* ═══ MODAL HELPERS ═══ */
+function openM(id)  { document.getElementById(id)?.classList.add('open'); }
+function closeM(id) { document.getElementById(id)?.classList.remove('open'); }
+document.querySelectorAll('.modal-overlay,.detail-overlay')
+    .forEach(m => m.addEventListener('click', e => { if(e.target===m) m.classList.remove('open'); }));
+
+/* ═══ TOAST ═══ */
+function toast(msg, type='success') {
+    const bg  = {success:'var(--success-soft)',danger:'var(--danger-soft)',warning:'#fff9f0'};
+    const col = {success:'var(--success)',danger:'var(--danger)',warning:'#9b6000'};
+    const t   = document.createElement('div');
+    t.style.cssText = `position:fixed;bottom:24px;right:24px;z-index:9999;padding:14px 20px;border-radius:14px;background:${bg[type]};border:1px solid ${col[type]}40;color:${col[type]};font-weight:800;font-size:.86rem;font-family:'Nunito',sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.12);max-width:320px;`;
+    t.textContent = msg;
+    document.body.appendChild(t);
+    setTimeout(() => t.remove(), 3200);
+}
+
+renderTable();
+</script>
+}

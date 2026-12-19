@@ -31,7 +31,6 @@
                             <a asp-controller="Product" asp-action="Stores" class="nav-link">Stores</a>
                             <a asp-controller="Pet" asp-action="Adapt" class="nav-link">Adoption</a>
                             <a asp-controller="Pet" asp-action="Lost" class="nav-link">Lost Pets</a>
-
                         </div>
 
                         <div class="logo-center">
@@ -41,8 +40,6 @@
                         <div class="right-nav">
                             <div class="desktop-nav desktop-links desktop-right-links">
 
-
-
                                 <div class="services-dropdown" id="servicesDropdown">
                                     <button class="nav-link dropdown-toggle" id="servicesToggle" type="button">
                                         Services
@@ -50,10 +47,6 @@
                                     </button>
 
                                     <div class="dropdown-menu" id="servicesMenu">
-                                        <a asp-controller="Clinic" asp-action="Clinics" class="dropdown-link">Clinics</a>
-                                        <a asp-controller="Product" asp-action="Stores" class="dropdown-link">Stores</a>
-                                        <a asp-controller="Pet" asp-action="Adapt" class="dropdown-link">Adoption</a>
-                                        <a asp-controller="Pet" asp-action="Lost" class="dropdown-link">Lost Pets</a>
                                         <a asp-controller="Map" asp-action="Gps" class="dropdown-link">Map</a>
                                         <a asp-controller="Payment" asp-action="Donate" class="dropdown-link">Donations</a>
                                         <a asp-controller="Home" asp-action="Travel" class="dropdown-link">Law</a>
@@ -68,11 +61,11 @@
                             </div>
 
                             <div class="nav-actions">
-                                <a asp-controller ="Payment" asp-action="Cart" class="nav-icon" aria-label="Cart">
+                                <a asp-controller="Payment" asp-action="Cart" class="nav-icon" aria-label="Cart">
                                     <i class="fa-solid fa-cart-shopping"></i>
                                 </a>
 
-                                <a asp-controller="Home" asp-action="Notifications"  class="nav-icon" aria-label="Notifications">
+                                <a asp-controller="Home" asp-action="Notifications" class="nav-icon" aria-label="Notifications">
                                     <i class="fa-solid fa-bell"></i>
                                 </a>
 
@@ -104,12 +97,11 @@
                                         </button>
 
                                         <div class="mobile-services-menu" id="mobileServicesMenu">
-
                                             <a asp-controller="Payment" asp-action="Donate" class="dropdown-link">Donations</a>
                                             <a asp-controller="Home" asp-action="Travel" class="dropdown-link">Law</a>
                                             <a asp-controller="Map" asp-action="Dangerous" class="dropdown-link">Dangerous Animal</a>
                                             <a asp-controller="Home" asp-action="Suport" class="dropdown-link">Technical Support</a>
-                                            <a asp-controller="Home" asp-action="Fag" class="dropdown-link">FAQ</a>
+                                            <a asp-controller="Home" asp-action="Faq" class="dropdown-link">FAQ</a>
                                         </div>
                                     </div>
 
@@ -140,20 +132,19 @@
 
                 <div class="stats">
                     <div class="stat">
-                        <strong>+4,250</strong>
+                        <strong>+@ViewBag.StatPetOwners</strong>
                         <span>Pet Owners</span>
                     </div>
-
                     <div class="stat">
-                        <strong>150</strong>
+                        <strong>@ViewBag.StatClinics</strong>
                         <span>Clinics</span>
                     </div>
                     <div class="stat">
-                        <strong>200</strong>
+                        <strong>@ViewBag.StatStores</strong>
                         <span>Stores</span>
                     </div>
                     <div class="stat">
-                        <strong>70</strong>
+                        <strong>@ViewBag.StatAdoptions</strong>
                         <span>Adoptions</span>
                     </div>
                 </div>
@@ -164,7 +155,6 @@
     <div class="main-sections">
         <main class="container">
 
-            <!-- SAME ORDER AS HOME BACK -->
             <section class="section-box">
                 <div class="section-inner">
                     <div class="section-head">
@@ -231,20 +221,22 @@
                                 <a asp-controller="Map" asp-action="Gps" class="mini-btn">Open map</a>
                             </div>
                         </article>
+
                         <article class="service-card">
-                            <img src="../Images/Animals/map.png" alt="Map Service">
+                            <img src="../Images/dang.png" alt="Dangerous Animal">
                             <div>
-                                <h3>DangerousAnimal</h3>
-                                <p>Open a live map to search clinics and pet stores nearby.</p>
-                                <a asp-controller="Map" asp-action="Dangerous" class="mini-btn">Open map</a>
+                                <h3>Dangerous Animal</h3>
+                                <p>View helpful information related to dangerous animals.</p>
+                                <a asp-controller="Map" asp-action="Dangerous" class="mini-btn">Open</a>
                             </div>
                         </article>
+
                         <article class="service-card">
-                            <img src="../Images/Animals/map.png" alt="Map Service">
+                            <img src="../Images/law.png" alt="Law">
                             <div>
                                 <h3>Law</h3>
-                                <p>Open a live map to search clinics and pet stores nearby.</p>
-                                <a asp-controller="Home" asp-action="Travel" class="mini-btn">Open map</a>
+                                <p>Read the related pet and animal rules and regulations.</p>
+                                <a asp-controller="Home" asp-action="Travel" class="mini-btn">Open</a>
                             </div>
                         </article>
                     </div>
@@ -262,64 +254,8 @@
                             <p class="section-sub">Meet newcomers looking for a warm home and a loving heart.</p>
                         </div>
                     </div>
-                    <a asp-controller="Pet" asp-action="Adapt" class="lost-main-btn"> Add Adapt Pet</a>
-                    <div class="animals-grid">
-                        <article class="animal-card">
-                            <img src="../Images/Animals/cat1.png" alt="Max">
-                            <div>
-                                <strong>Max</strong>
-                                <ul>
-                                    <li>Breed: Golden Retriever</li>
-                                    <li>Age: 3 years</li>
-                                    <li>Size: Medium</li>
-                                    <li>Temperament: Friendly, Energetic</li>
-                                </ul>
-                            </div>
-                            <button class="reserve-btn">Reserve</button>
-                        </article>
 
-                        <article class="animal-card">
-                            <img src="../Images/Animals/rabbit1.png" alt="Rocky">
-                            <div>
-                                <strong>Rocky</strong>
-                                <ul>
-                                    <li>Breed: German Shepherd</li>
-                                    <li>Age: 4 years</li>
-                                    <li>Size: Large</li>
-                                    <li>Temperament: Loyal, Protective</li>
-                                </ul>
-                            </div>
-                            <button class="reserve-btn">Reserve</button>
-                        </article>
-
-                        <article class="animal-card">
-                            <img src="../Images/Animals/dog1.png" alt="Bella">
-                            <div>
-                                <strong>Bella</strong>
-                                <ul>
-                                    <li>Breed: Labrador Mix</li>
-                                    <li>Age: 2 years</li>
-                                    <li>Size: Medium</li>
-                                    <li>Temperament: Calm, Gentle</li>
-                                </ul>
-                            </div>
-                            <button class="reserve-btn">Reserve</button>
-                        </article>
-
-                        <article class="animal-card">
-                            <img src="../Images/Animals/bird.png" alt="Luna">
-                            <div>
-                                <strong>Luna</strong>
-                                <ul>
-                                    <li>Breed: Persian Mix</li>
-                                    <li>Age: 1 year</li>
-                                    <li>Size: Small</li>
-                                    <li>Temperament: Quiet, Affectionate</li>
-                                </ul>
-                            </div>
-                            <button class="reserve-btn">Reserve</button>
-                        </article>
-                    </div>
+                    <div class="animals-grid" id="adoptionGrid"></div>
 
                     <div class="center-btn">
                         <a asp-controller="Pet" asp-action="Adapt" class="btn btn-primary">View All Adoption List</a>
@@ -328,128 +264,25 @@
             </section>
 
             <section class="section-box lost-section" id="lost">
-                <div class="section-inner lost-inner">
-                    <div class="lost-section-top">
-                        <div class="lost-heading">
+                <div class="section-inner">
+                    <div class="lp-header">
+                        <div>
+                            <div class="lp-eyebrow"><span class="lp-live-dot"></span> Live Reports</div>
                             <div class="section-title-wrap">
                                 <span>🐾</span>
-                                <h2 class="section-title">Lost Pets</h2>
+                                <h2 class="section-title">Help bring them home</h2>
                             </div>
-                            <p class="section-sub">Help reunite pets with their families through fast community support.</p>
-                            &nbsp;&nbsp;&nbsp;
-
-
-                            <button type="button" class="lost-main-btn" id="openAdoptionFormBtn">Add Adapt Pet</button>
+                            <p class="section-sub">Every second counts — help a family reunite.</p>
                         </div>
-                       
-                       
-                        <a asp-controller="Pet" asp-action="Lost" class="lost-main-btn">View All Cases</a>
-
+                        <a asp-controller="Pet" asp-action="Lost" class="lp-viewall">View all cases →</a>
                     </div>
-                   
-                    
-                    <div class="lost-grid compact-lost-grid">
-                        <article class="lost-card compact featured">
-                            <div class="lost-media">
-                                <img src="../Images/Animals/cat2.png" alt="Coco">
-                            </div>
-
-                            <div class="lost-content">
-                                <div class="lost-card-top">
-                                    <strong>Coco</strong>
-                                    <span class="lost-type">Bird</span>
-                                </div>
-
-                                <p>Small green parrot lost near Al Rabieh.</p>
-
-                                <div class="lost-details">
-                                    <span>📍 Amman</span>
-                                    <span>🕒 2 days ago</span>
-                                </div>
-
-                                <div class="lost-card-actions">
-                                    <span class="phone-pill">0798765432</span>
-                                    <button class="done-btn"> I found it</button>
-                                </div>
-                            </div>
-                        </article>
-
-                        <article class="lost-card compact">
-                            <div class="lost-media">
-                                <img src="../Images/Animals/rabbit2.png" alt="Milo">
-                            </div>
-
-                            <div class="lost-content">
-                                <div class="lost-card-top">
-                                    <strong>Milo</strong>
-                                    <span class="lost-type">Rabbit</span>
-                                </div>
-
-                                <p>Brown rabbit lost in a residential area.</p>
-
-                                <div class="lost-details">
-                                    <span>📍 Amman</span>
-                                    <span>🕒 1 day ago</span>
-                                </div>
-
-                                <div class="lost-card-actions">
-                                    <span class="phone-pill">0791234567</span>
-                                    <button class="done-btn"> I found it</button>
-                                </div>
-                            </div>
-                        </article>
-
-                        <article class="lost-card compact">
-                            <div class="lost-media">
-                                <img src="../Images/Animals/dog3.png" alt="Lulu">
-                            </div>
-
-                            <div class="lost-content">
-                                <div class="lost-card-top">
-                                    <strong>Lulu</strong>
-                                    <span class="lost-type">Duck</span>
-                                </div>
-
-                                <p>Yellow duck disappeared from a family garden.</p>
-
-                                <div class="lost-details">
-                                    <span>📍 Amman</span>
-                                    <span>🕒 3 days ago</span>
-                                </div>
-
-                                <div class="lost-card-actions">
-                                    <span class="phone-pill">0795566778</span>
-                                    <button class="done-btn"> I found it</button>
-                                </div>
-                            </div>
-                        </article>
-
-                        <article class="lost-card compact">
-                            <div class="lost-media">
-                                <img src="../Images/Animals/cat4.png" alt="Kiwi">
-                            </div>
-
-                            <div class="lost-content">
-                                <div class="lost-card-top">
-                                    <strong>Kiwi</strong>
-                                    <span class="lost-type">Bird</span>
-                                </div>
-
-                                <p>Small green bird seen near a balcony area.</p>
-
-                                <div class="lost-details">
-                                    <span>📍 Amman</span>
-                                    <span>🕒 4 days ago</span>
-                                </div>
-
-                                <div class="lost-card-actions">
-                                    <span class="phone-pill">0793344556</span>
-                                    <button class="done-btn"> I found it</button>
-                                </div>
-                            </div>
-                        </article>
+                    <div class="lp-grid" id="lpGrid"></div>
+                    <div class="lp-ticker-wrap">
+                        <div class="lp-ticker-label"><span class="lp-ticker-dot"></span> Recently lost</div>
+                        <div class="lp-ticker-overflow">
+                            <div class="lp-ticker-track" id="lpTicker"></div>
+                        </div>
                     </div>
-
                 </div>
             </section>
 
@@ -460,78 +293,16 @@
                             <span>🐾</span>
                             <h2 class="section-title">Featured Products</h2>
                         </div>
-                        <a asp-controller="Product" asp-action="Products" class="view-all">View All Product</a>
                     </div>
 
-                    <div class="products-toolbar">
-                        <div class="search-box">
-                            <span>🔍</span>
-                            <input type="text" id="productSearch" placeholder="search product ...">
-                        </div>
-
-
-
-                        <div class="chips">
-                            <button class="chip active" data-category="all">All</button>
-                            <button class="chip" data-category="food">Food</button>
-                            <button class="chip" data-category="toys">Toys</button>
-                            <button class="chip" data-category="grooming">Grooming</button>
-                            <button class="chip" data-category="health">Health</button>
-                        </div>
+                    <div class="fp-runway">
+                        <div class="fp-belt" id="fpBelt"></div>
                     </div>
 
-                    <div class="products-grid" id="productsGrid">
-                        <article class="product-card" data-category="food">
-                            <div class="product-thumb"><img src="../Images/Animals/p4.png" alt="Premium Cat Food"></div>
-                            <div class="product-body">
-                                <div class="product-title">Premium Cat Food</div>
-                                <div class="meta-row"><span>15.99 $</span></div>
-                                <p class="note-text">Healthy daily nutrition for adult cats.</p>
-                                <select class="weight-select">
-                                    <option value="">Choose weight</option>
-                                    <option>1 kg</option>
-                                    <option>3 kg</option>
-                                    <option>5 kg</option>
-                                </select>
-                                <a  class="add-cart-btn">Add to Cart</a>
-                            </div>
-                        </article>
-
-                        <article class="product-card" data-category="toys">
-                            <div class="product-thumb"><img src="../Images/Animals/p1.png" alt="Plush Mouse"></div>
-                            <div class="product-body">
-                                <div class="product-title">Plush Mouse</div>
-                                <div class="meta-row"><span>6.50 $</span></div>
-                                <p class="note-text">Soft toy for fun and active play.</p>
-                                <a  class="add-cart-btn">Add to Cart</a>
-                            </div>
-                        </article>
-
-                        <article class="product-card" data-category="toys">
-                            <div class="product-thumb"><img src="../Images/Animals/p7.png" alt="Interactive Scratching"></div>
-                            <div class="product-body">
-                                <div class="product-title">Interactive Scratching</div>
-                                <div class="meta-row"><span>29.99 $</span></div>
-                                <p class="note-text">A playful scratching tower for cats.</p>
-                                <a  class="add-cart-btn">Add to Cart</a>
-                            </div>
-                        </article>
-
-                        <article class="product-card" data-category="grooming">
-                            <div class="product-thumb"><img src="../Images/Animals/p2.png" alt="Pet Shampoo"></div>
-                            <div class="product-body">
-                                <div class="product-title">Pet Shampoo</div>
-                                <div class="meta-row"><span>9.99 $</span></div>
-                                <p class="note-text">Gentle cleaning for a fresh shiny coat.</p>
-                                <select class="weight-select">
-                                    <option value="">Choose size</option>
-                                    <option>250 ml</option>
-                                    <option>500 ml</option>
-                                    <option>1 L</option>
-                                </select>
-                                <a  class="add-cart-btn">Add to Cart</a>
-                            </div>
-                        </article>
+                    <div class="center-btn" style="margin-top:24px">
+                        <a asp-controller="Product" asp-action="Stores" class="btn btn-primary">
+                            Browse All Stores →
+                        </a>
                     </div>
                 </div>
             </section>
@@ -546,82 +317,7 @@
                         <a asp-controller="Clinic" asp-action="Clinics" class="view-all">View All Clinics</a>
                     </div>
 
-                    <div class="clinics-grid">
-                        <article class="clinic-card">
-                            <div class="clinic-thumb"><img src="../Images/Animals/clinic2.png" alt="Paws & Claws Veterinary"></div>
-                            <div class="clinic-body">
-                                <div class="clinic-title">Paws & Claws Veterinary</div>
-                                <div class="meta-row">
-                                    <span>📍 1.5 km</span>
-                                    <span>⏱ Open now</span>
-                                </div>
-                                <p class="note-text">Top veterinary services nearby for checkups and care.</p>
-                                <div class="clinic-actions">
-                                    <a asp-controller="Clinic" asp-action="Clinics" class="details-btn">View Details</a>
-                                </div>
-                            </div>
-                        </article>
-
-                        <article class="clinic-card">
-                            <div class="clinic-thumb"><img src="../Images/Animals/clinic3.png" alt="Happy Tail Clinic"></div>
-                            <div class="clinic-body">
-                                <div class="clinic-title">Happy Tail Clinic</div>
-                                <div class="meta-row">
-                                    <span>📍 2.1 km</span>
-                                    <span>⏱ Open now</span>
-                                </div>
-                                <p class="note-text">Vaccines, examinations, and pet treatment support.</p>
-                                <div class="clinic-actions">
-                                    <a asp-controller="Clinic" asp-action="Clinics" class="details-btn">View Details</a>
-                                </div>
-                            </div>
-                        </article>
-
-                        <article class="clinic-card">
-                            <div class="clinic-thumb"><img src="../Images/Animals/clinic4.png" alt="Pet Care Center"></div>
-                            <div class="clinic-body">
-                                <div class="clinic-title">Pet Care Center</div>
-                                <div class="meta-row">
-                                    <span>📍 2.8 km</span>
-                                    <span>⏱ Open now</span>
-                                </div>
-                                <p class="note-text">Trusted care and veterinary follow-up for your pet.</p>
-                                <div class="clinic-actions">
-                                    <a  asp-controller="Clinic" asp-action="Clinics" class="details-btn">View Details</a>
-                                </div>
-                            </div>
-                        </article>
-
-                        <article class="clinic-card">
-                            <div class="clinic-thumb"><img src="../Images/Animals/clinic5.png" alt="Healthy Paws"></div>
-                            <div class="clinic-body">
-                                <div class="clinic-title">Healthy Paws</div>
-                                <div class="meta-row">
-                                    <span>📍 3.0 km</span>
-                                    <span>⏱ Open now</span>
-                                </div>
-                                <p class="note-text">Nearby clinic with regular checkups and vaccinations.</p>
-                                <div class="clinic-actions">
-                                    <a asp-controller="Clinic" asp-action="Clinics" class="details-btn">View Details</a>
-                                </div>
-                            </div>
-                        </article>
-
-                        <article class="clinic-card">
-                            <div class="clinic-thumb"><img src="../Images/Animals/clinic1.png" alt="Animal Wellness Hub"></div>
-                            <div class="clinic-body">
-                                <div class="clinic-title">Animal Wellness Hub</div>
-                                <div class="meta-row">
-                                    <span>📍 3.3 km</span>
-                                    <span>⏱ Open now</span>
-                                </div>
-                                <p class="note-text">A balanced wellness center for different pet needs.</p>
-                                <div class="clinic-actions">
-                                    <a asp-controller="Clinic" asp-action="Clinics" class="details-btn">View Details</a>
-                                </div>
-                            </div>
-                        </article>
-                    </div>
+                    <div class="clinics-grid" id="homeClinicsGrid"></div>
 
                     <div class="section-head" id="mapSection" style="margin-top:10px;">
                         <div class="section-title-wrap">
@@ -636,38 +332,7 @@
 
                         <div class="map-panel">
                             <h3>Find a clinic or store</h3>
-
-                            <div class="map-item" data-lat="31.9539" data-lng="35.9106" data-title="Waffy Vet Center">
-                                <div>
-                                    <strong>Waffy Vet Center</strong>
-                                    <span>Amman • Nearby Clinic</span>
-                                </div>
-                                <span class="map-badge">clinic</span>
-                            </div>
-
-                            <div class="map-item" data-lat="31.9565" data-lng="35.9182" data-title="Paws Pet Shop">
-                                <div>
-                                    <strong>Paws Pet Shop</strong>
-                                    <span>Amman • Pet Store</span>
-                                </div>
-                                <span class="map-badge">shop</span>
-                            </div>
-
-                            <div class="map-item" data-lat="31.9497" data-lng="35.9239" data-title="Happy Tail Clinic">
-                                <div>
-                                    <strong>Happy Tail Clinic</strong>
-                                    <span>Amman • Checkups</span>
-                                </div>
-                                <span class="map-badge">open</span>
-                            </div>
-
-                            <div class="map-item" data-lat="31.9614" data-lng="35.8993" data-title="Emergency Pet Care">
-                                <div>
-                                    <strong>Emergency Pet Care</strong>
-                                    <span>Amman • 24/7</span>
-                                </div>
-                                <span class="map-badge">24/7</span>
-                            </div>
+                            <div id="mapClinicList"></div>
                         </div>
                     </div>
                 </div>
@@ -806,7 +471,6 @@
           if (servicesDropdown && !servicesDropdown.contains(e.target)) {
             servicesDropdown.classList.remove("open");
           }
-
           if (navLinks && menuBtn && !navLinks.contains(e.target) && !menuBtn.contains(e.target)) {
             navLinks.classList.remove("open");
             mobileServicesBlock.classList.remove("open");
@@ -820,87 +484,1227 @@
           }
         });
 
-        document.querySelectorAll(".chip").forEach(chip => {
-          chip.addEventListener("click", () => {
-            document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
-            chip.classList.add("active");
-          });
-        });
+        (function() {
+            const mapEl = document.getElementById('map');
+            if (!mapEl) return;
 
-        const searchInput = document.getElementById("productSearch");
-        const productCards = document.querySelectorAll("#productsGrid .product-card");
+            const COLORS = {
+                clinic: '#00c896', store: '#8b5cf6',
+                petfriendly: '#f59e0b', playground: '#f59e0b', park: '#38a169'
+            };
+            const LABELS = {
+                clinic: 'Clinic', store: 'Store',
+                petfriendly: 'Pet Place', playground: 'Playground', park: 'Park'
+            };
+            const EMOJI = {
+                clinic: '🏥', store: '🛍️',
+                petfriendly: '🌳', playground: '🎡', park: '🌲'
+            };
 
-        if (searchInput) {
-          searchInput.addEventListener("input", () => {
-            const value = searchInput.value.toLowerCase().trim();
+            const map = L.map('map').setView([31.9539, 35.9106], 13);
+            L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
+                { maxZoom: 19 }).addTo(map);
 
-            productCards.forEach(card => {
-              const title = card.querySelector(".product-title").textContent.toLowerCase();
-              card.style.display = title.includes(value) ? "" : "none";
-            });
-          });
+            let allPlaces = [];
+
+            fetch('/Map/GetMapData')
+                .then(r => r.json())
+                .then(data => {
+                    allPlaces = [
+                        ...(data.clinics      || []).map(p => ({...p, type:'clinic'})),
+                        ...(data.stores       || []).map(p => ({...p, type:'store'})),
+                        ...(data.adminMarkers || []).map(p => ({...p, type: p.markerType || 'petfriendly'}))
+                    ].filter(p => p.lat && p.lng);
+
+                    if (navigator.geolocation) {
+                        navigator.geolocation.getCurrentPosition(pos => {
+                            const { latitude: lat, longitude: lng } = pos.coords;
+                            L.circleMarker([lat, lng], {
+                                radius: 8, fillColor: '#3b82f6',
+                                color: '#fff', weight: 2, fillOpacity: 1
+                            }).addTo(map).bindPopup('📍 You are here');
+                            map.setView([lat, lng], 14);
+                            const sorted = allPlaces.map(p => ({
+                                ...p,
+                                dist: Math.hypot(p.lat - lat, p.lng - lng)
+                            })).sort((a, b) => a.dist - b.dist);
+                            renderMarkers(sorted);
+                            renderPanel(sorted);
+                        }, () => {
+                            renderMarkers(allPlaces);
+                            renderPanel(allPlaces);
+                        });
+                    } else {
+                        renderMarkers(allPlaces);
+                        renderPanel(allPlaces);
+                    }
+                })
+                .catch(() => {
+                    document.getElementById('mapClinicList').innerHTML =
+                        '<p style="color:#aaa;font-size:.8rem;padding:10px 0">Could not load places.</p>';
+                });
+
+            function renderMarkers(list) {
+                list.forEach(p => {
+                    const color = COLORS[p.type] || '#7a9e35';
+                    L.circleMarker([p.lat, p.lng], {
+                        radius: 7, fillColor: color,
+                        color: '#fff', weight: 2, fillOpacity: 0.9
+                    }).addTo(map)
+                     .bindPopup(`<strong>${p.name || p.label || '—'}</strong><br>📍 ${p.city || ''}`)
+                     .on('click', () => goToMap(p.lat, p.lng));
+                });
+            }
+
+            function renderPanel(list) {
+                const container = document.getElementById('mapClinicList');
+                if (!container) return;
+                if (!list.length) {
+                    container.innerHTML = '<p style="color:#aaa;font-size:.8rem;padding:10px 0">No places found.</p>';
+                    return;
+                }
+                container.innerHTML = list.slice(0, 6).map(p => {
+                    const color = COLORS[p.type] || '#7a9e35';
+                    const label = LABELS[p.type] || p.type;
+                    const emoji = EMOJI[p.type] || '📍';
+                    const name  = p.name || p.label || '—';
+                    return `<div class="map-item" style="cursor:pointer"
+                                 onclick="goToMap(${p.lat}, ${p.lng})">
+                                <div>
+                                    <strong>${emoji} ${name}</strong>
+                                    <span>${p.city || label}</span>
+                                </div>
+                                <span class="map-badge" style="background:${color}20;color:${color}">${label}</span>
+                            </div>`;
+                }).join('');
+            }
+
+            window.goToMap = function(lat, lng) {
+                window.location.href = '/Map/Gps?lat=' + lat + '&lng=' + lng;
+            };
+        })();
+    </script>
+
+    <style>
+        .fp-runway {
+            overflow: hidden;
+            padding: 20px 0;
+            -webkit-mask: linear-gradient(90deg,transparent 0%,#000 10%,#000 90%,transparent 100%);
+            mask: linear-gradient(90deg,transparent 0%,#000 10%,#000 90%,transparent 100%);
         }
 
-        const map = L.map("map").setView([31.9539, 35.9106], 12);
+        .fp-belt {
+            display: flex;
+            gap: 16px;
+            width: max-content;
+            animation: fpRoll 35s linear infinite;
+        }
 
-        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-          maxZoom: 19,
-          attribution: "&copy; OpenStreetMap contributors"
-        }).addTo(map);
-
-        const locations = [
-          { title: "Waffy Vet Center", lat: 31.9539, lng: 35.9106, text: "Nearby Clinic" },
-          { title: "Paws Pet Shop", lat: 31.9565, lng: 35.9182, text: "Pet Store" },
-          { title: "Happy Tail Clinic", lat: 31.9497, lng: 35.9239, text: "Checkups & Vaccines" },
-          { title: "Emergency Pet Care", lat: 31.9614, lng: 35.8993, text: "24/7 Services" }
-        ];
-
-        const markers = {};
-
-        locations.forEach(loc => {
-          const marker = L.marker([loc.lat, loc.lng])
-            .addTo(map)
-            .bindPopup(`<strong>${loc.title}</strong><br>${loc.text}`);
-          markers[loc.title] = marker;
-        });
-
-        document.querySelectorAll(".map-item").forEach(item => {
-          item.addEventListener("click", () => {
-            const lat = parseFloat(item.dataset.lat);
-            const lng = parseFloat(item.dataset.lng);
-            const title = item.dataset.title;
-
-            map.setView([lat, lng], 15, { animate: true });
-
-            if (markers[title]) {
-              markers[title].openPopup();
+            .fp-belt:hover {
+                animation-play-state: paused;
             }
-          });
-        });
 
-        document.querySelectorAll(".add-cart-btn").forEach(btn => {
-          btn.addEventListener("click", () => {
-            alert("Item added to cart.");
-          });
-        });
+        @@keyframes fpRoll {
+            from {
+                transform: translateX(0);
+            }
 
-        document.querySelectorAll(".details-btn").forEach(btn => {
-          btn.addEventListener("click", () => {
-            alert("Clinic details page will open here.");
-          });
-        });
+            to {
+                transform: translateX(-50%);
+            }
+        }
 
-        document.querySelectorAll(".reserve-btn").forEach(btn => {
-          btn.addEventListener("click", () => {
-            alert("Reservation request sent successfully.");
-          });
-        });
+        .fp-card {
+            width: 220px;
+            flex-shrink: 0;
+            border-radius: 18px;
+            overflow: hidden;
+            background: #fff;
+            border: 1px solid #e8f0d8;
+            box-shadow: 0 4px 16px rgba(90,101,42,.08);
+            cursor: pointer;
+            transition: transform .35s cubic-bezier(.34,1.56,.64,1), box-shadow .35s;
+            text-decoration: none;
+            display: block;
+        }
 
-        document.querySelectorAll(".done-btn").forEach(btn => {
-          btn.addEventListener("click", () => {
-            alert("This report has been marked as done.");
-          });
-        });
+            .fp-card:hover {
+                transform: translateY(-12px) scale(1.04);
+                box-shadow: 0 20px 48px rgba(90,101,42,.18);
+            }
+
+        .fp-img-box {
+            width: 100%;
+            height: 160px;
+            background: linear-gradient(135deg,#e8f0d8,#f4f9ee);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            overflow: hidden;
+            position: relative;
+        }
+
+            .fp-img-box img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+                display: block;
+            }
+
+        .fp-store-badge {
+            position: absolute;
+            bottom: 8px;
+            left: 8px;
+            background: rgba(58,94,31,.85);
+            color: #fff;
+            font-size: .65rem;
+            font-weight: 700;
+            padding: 3px 9px;
+            border-radius: 20px;
+            backdrop-filter: blur(4px);
+        }
+
+        .fp-body {
+            padding: 12px 14px 14px;
+        }
+
+        .fp-name {
+            font-weight: 800;
+            font-size: .88rem;
+            color: #2d3a1f;
+            margin-bottom: 4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .fp-desc {
+            font-size: .72rem;
+            color: #8a9a6a;
+            margin-bottom: 8px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            line-height: 1.45;
+        }
+
+        .fp-price-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .fp-price {
+            font-size: .92rem;
+            font-weight: 900;
+            color: #3a5e1f;
+        }
+
+        .fp-old {
+            font-size: .74rem;
+            color: #bbb;
+            text-decoration: line-through;
+        }
+
+        .fp-sale {
+            font-size: .62rem;
+            font-weight: 800;
+            background: #fff3e0;
+            color: #e65100;
+            padding: 2px 6px;
+            border-radius: 20px;
+        }
+
+        /* Lost Pets */
+        .lp-header {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            margin-bottom: 1.6rem;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .lp-eyebrow {
+            font-size: .63rem;
+            font-weight: 800;
+            letter-spacing: .14em;
+            text-transform: uppercase;
+            color: var(--olive-dark);
+            margin-bottom: .3rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .lp-live-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #d63b3b;
+            animation: lpLiveBlink 1.2s ease-in-out infinite;
+            flex-shrink: 0;
+        }
+
+        @@keyframes lpLiveBlink {
+            0%, 100% {
+                opacity: 1;
+                box-shadow: 0 0 0 0 rgba(214,59,59,.4);
+            }
+
+            50% {
+                opacity: .3;
+                box-shadow: 0 0 0 4px rgba(214,59,59,0);
+            }
+        }
+
+        .lp-viewall {
+            font-size: .74rem;
+            font-weight: 800;
+            color: #59652a;
+            border: 1.5px solid #bccc7e;
+            padding: 7px 18px;
+            border-radius: 999px;
+            text-decoration: none;
+            transition: all .22s;
+            white-space: nowrap;
+            background: #fff;
+        }
+
+            .lp-viewall:hover {
+                background: #59652a;
+                color: #fff;
+                border-color: #59652a;
+            }
+
+        .lp-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+        }
+
+        .lp-card {
+            background: #fff;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 10px 28px rgba(90,75,49,.10);
+            border: 1px solid #ddd1bf;
+            display: flex;
+            flex-direction: row;
+            min-height: 115px;
+            height: auto;
+            transition: transform .28s cubic-bezier(.34,1.56,.64,1), box-shadow .28s;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+            .lp-card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 18px 40px rgba(90,75,49,.16);
+            }
+
+        .lp-img-side {
+            position: relative;
+            width: 140px;
+            flex-shrink: 0;
+            overflow: hidden;
+            background: linear-gradient(135deg, #ede3d6, #d9cdb8);
+        }
+
+            .lp-img-side img {
+                position: absolute;
+                inset: 0;
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+                object-position: center top;
+                display: block;
+                opacity: 0;
+                transition: opacity .35s, transform .5s cubic-bezier(.25,.46,.45,.94);
+            }
+
+                .lp-img-side img.active {
+                    opacity: 1;
+                }
+
+        .lp-card:hover .lp-img-side img.active {
+            transform: scale(1.06);
+        }
+
+        .lp-img-ph {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.4rem;
+            background: linear-gradient(135deg, #ede3d6, #d4c8b0);
+        }
+
+        .lp-img-reward {
+            position: absolute;
+            top: 6px;
+            left: 6px;
+            background: linear-gradient(135deg, #ff9500, #e06800);
+            color: #fff;
+            font-size: .52rem;
+            font-weight: 900;
+            padding: 2px 7px;
+            border-radius: 999px;
+            z-index: 4;
+            animation: lpRpulse 2s ease-in-out infinite;
+        }
+
+        @@keyframes lpRpulse {
+            0%, 100% {
+                box-shadow: 0 0 0 0 rgba(224,104,0,.35);
+            }
+
+            60% {
+                box-shadow: 0 0 0 4px rgba(224,104,0,0);
+            }
+        }
+
+        .lp-iphoto {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: rgba(0,0,0,.38);
+            color: #fff;
+            font-size: .5rem;
+            font-weight: 700;
+            padding: 1px 5px;
+            border-radius: 20px;
+            z-index: 4;
+        }
+
+        .lp-iarr {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: rgba(255,255,255,.88);
+            border: none;
+            font-size: 11px;
+            font-weight: 900;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #59652a;
+            z-index: 5;
+            opacity: 0;
+            transition: opacity .2s;
+            line-height: 1;
+        }
+
+        .lp-card:hover .lp-iarr {
+            opacity: 1;
+        }
+
+        .lp-iarr.prev {
+            left: 4px;
+        }
+
+        .lp-iarr.next {
+            right: 4px;
+        }
+
+        .lp-iarr:hover {
+            background: #fff;
+        }
+
+        .lp-idots {
+            position: absolute;
+            bottom: 5px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 3px;
+            z-index: 5;
+        }
+
+        .lp-idot {
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: rgba(255,255,255,.45);
+            border: none;
+            padding: 0;
+            cursor: pointer;
+            transition: background .2s, transform .2s;
+        }
+
+            .lp-idot.on {
+                background: #fff;
+                transform: scale(1.3);
+            }
+
+        .lp-detail-side {
+            flex: 1;
+            padding: 9px 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            overflow: hidden;
+            min-width: 0;
+        }
+
+        .lp-card-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 4px;
+        }
+
+        .lp-pet-name {
+            font-weight: 900;
+            font-size: .88rem;
+            color: #564632;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            line-height: 1.2;
+        }
+
+        .lp-type-tag {
+            font-size: .52rem;
+            font-weight: 800;
+            letter-spacing: .06em;
+            text-transform: uppercase;
+            background: rgba(89,101,42,.12);
+            color: #59652a;
+            padding: 2px 7px;
+            border-radius: 999px;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .lp-rows {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .lp-row {
+            font-size: .62rem;
+            color: #7b6c58;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: flex;
+            align-items: center;
+            gap: 3px;
+        }
+
+            .lp-row strong {
+                color: #564632;
+                font-weight: 700;
+            }
+
+        .lp-card-bottom {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            margin-top: auto;
+            padding-top: 6px;
+            border-top: 1px solid #ddd1bf;
+        }
+
+        .lp-ago {
+            font-size: .6rem;
+            font-weight: 700;
+            color: #7b6c58;
+        }
+
+        .lp-reward-pill {
+            font-size: .6rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #fff3e0, #ffe0b2);
+            color: #b85000;
+            padding: 2px 8px;
+            border-radius: 999px;
+            border: 1px solid #ffcc80;
+        }
+
+        .lp-ticker-wrap {
+            display: flex;
+            align-items: center;
+            gap: .8rem;
+            margin-top: 14px;
+            overflow: hidden;
+        }
+
+        .lp-ticker-label {
+            font-size: .6rem;
+            font-weight: 800;
+            color: #59652a;
+            white-space: nowrap;
+            letter-spacing: .07em;
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            flex-shrink: 0;
+        }
+
+        .lp-ticker-dot {
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: #97ad4d;
+            animation: lpTdot 1.5s ease-in-out infinite;
+            display: inline-block;
+        }
+
+        @@keyframes lpTdot {
+            0%, 100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+
+            50% {
+                opacity: .25;
+                transform: scale(.6);
+            }
+        }
+
+        .lp-ticker-overflow {
+            overflow: hidden;
+            flex: 1;
+        }
+
+        .lp-ticker-track {
+            display: flex;
+            gap: 8px;
+            animation: lpTscroll 24s linear infinite;
+            width: max-content;
+        }
+
+            .lp-ticker-track:hover {
+                animation-play-state: paused;
+            }
+
+        @@keyframes lpTscroll {
+            from {
+                transform: translateX(0);
+            }
+
+            to {
+                transform: translateX(-50%);
+            }
+        }
+
+        .lp-ticker-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            background: #fff;
+            border: 1px solid #ddd1bf;
+            border-radius: 999px;
+            padding: 4px 11px 4px 5px;
+            white-space: nowrap;
+            flex-shrink: 0;
+            cursor: pointer;
+            transition: background .18s;
+            text-decoration: none;
+        }
+
+            .lp-ticker-item:hover {
+                background: #f3ece4;
+            }
+
+        .lp-ticker-thumb {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            overflow: hidden;
+            background: #ede3d6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            flex-shrink: 0;
+        }
+
+            .lp-ticker-thumb img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+                display: block;
+            }
+
+        .lp-ticker-name {
+            font-size: .68rem;
+            font-weight: 800;
+            color: #59652a;
+        }
+
+        .lp-ticker-city {
+            font-size: .62rem;
+            color: #7b6c58;
+        }
+
+        @@media (max-width: 860px) {
+            .lp-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 10px;
+            }
+
+            .lp-card:nth-child(n+5) {
+                display: none;
+            }
+
+            .lp-img-side {
+                width: 110px;
+            }
+
+            .lp-pet-name {
+                font-size: .82rem;
+            }
+        }
+
+        @@media (max-width: 600px) {
+            .lp-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 8px;
+            }
+
+            .lp-card:nth-child(n+5) {
+                display: none;
+            }
+
+            .lp-img-side {
+                width: 95px;
+            }
+
+            .lp-pet-name {
+                font-size: .78rem;
+            }
+
+            .lp-type-tag {
+                display: none;
+            }
+
+            .lp-detail-side {
+                padding: 7px 8px;
+            }
+        }
+
+        @@media (max-width: 420px) {
+            .lp-grid {
+                grid-template-columns: 1fr;
+                gap: 8px;
+            }
+
+            .lp-card:nth-child(n+4) {
+                display: none;
+            }
+
+            .lp-img-side {
+                width: 120px;
+            }
+
+            .lp-type-tag {
+                display: inline-block;
+            }
+        }
+
+        /* Adoption Cards */
+        .animal-card {
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: row;
+            height: 130px;
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 4px 16px rgba(90,75,49,.08);
+            border: 1px solid #ddd1bf;
+            cursor: pointer;
+            transition: transform .28s cubic-bezier(.34,1.56,.64,1), box-shadow .28s;
+        }
+
+            .animal-card:hover {
+                transform: translateY(-4px);
+                box-shadow: 0 12px 32px rgba(90,75,49,.14);
+            }
+
+            .animal-card .adopt-img-wrap {
+                position: relative;
+                width: 150px;
+                height: 100%;
+                flex-shrink: 0;
+                overflow: hidden;
+                background: linear-gradient(135deg, #e8f0d8, #cfe3b0);
+            }
+
+                .animal-card .adopt-img-wrap img {
+                    position: absolute;
+                    inset: 0;
+                    width: 100%;
+                    height: 100%;
+                    object-fit: cover;
+                    object-position: center top;
+                    display: block;
+                    opacity: 0;
+                    transition: opacity .3s, transform .5s cubic-bezier(.25,.46,.45,.94);
+                }
+
+                    .animal-card .adopt-img-wrap img.acar-active {
+                        opacity: 1;
+                    }
+
+            .animal-card:hover .adopt-img-wrap img.acar-active {
+                transform: scale(1.05);
+            }
+
+            .animal-card .adopt-img-ph {
+                position: absolute;
+                inset: 0;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 3.5rem;
+                background: linear-gradient(135deg, #e8f0d8, #cfe3b0);
+            }
+
+        .acar-arr {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: rgba(255,255,255,.85);
+            border: none;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #3d7a10;
+            z-index: 3;
+            opacity: 0;
+            transition: opacity .2s;
+            box-shadow: 0 1px 4px rgba(0,0,0,.15);
+            line-height: 1;
+        }
+
+        .animal-card:hover .acar-arr {
+            opacity: 1;
+        }
+
+        .acar-arr.prev {
+            left: 6px;
+        }
+
+        .acar-arr.next {
+            right: 6px;
+        }
+
+        .acar-arr:hover {
+            background: #fff;
+        }
+
+        .acar-dots {
+            position: absolute;
+            bottom: 7px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 5px;
+            z-index: 3;
+        }
+
+        .acar-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: rgba(255,255,255,.55);
+            border: none;
+            padding: 0;
+            cursor: pointer;
+            transition: background .2s, transform .2s;
+        }
+
+            .acar-dot.on {
+                background: #fff;
+                transform: scale(1.2);
+            }
+
+        .acar-counter {
+            position: absolute;
+            top: 6px;
+            right: 8px;
+            background: rgba(0,0,0,.45);
+            color: #fff;
+            font-size: .65rem;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 20px;
+            z-index: 3;
+        }
+
+        .animal-card > div:last-child {
+            flex: 1;
+            overflow: hidden;
+            min-width: 0;
+            padding: 10px 12px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+            .animal-card > div:last-child strong {
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                display: block;
+            }
+
+            .animal-card > div:last-child ul {
+                list-style: none;
+                padding: 0;
+                margin: 4px 0 0;
+                display: flex;
+                flex-direction: column;
+                gap: 2px;
+            }
+
+                .animal-card > div:last-child ul li {
+                    font-size: .63rem;
+                    color: #7b6c58;
+                    white-space: nowrap;
+                    overflow: hidden;
+                    text-overflow: ellipsis;
+                }
+
+        /* Home Clinics */
+        #homeClinicsGrid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 16px;
+            margin-bottom: 1rem;
+        }
+
+        .hc-card {
+            background: #fff;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid #ddd1bf;
+            box-shadow: 0 4px 16px rgba(90,75,49,.08);
+            cursor: pointer;
+            transition: transform .25s cubic-bezier(.34,1.56,.64,1), box-shadow .25s;
+            text-decoration: none;
+            display: flex;
+            flex-direction: column;
+        }
+
+            .hc-card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 14px 32px rgba(90,75,49,.14);
+            }
+
+        .hc-cover {
+            position: relative;
+            height: 120px;
+            overflow: hidden;
+            background: linear-gradient(135deg, #dbe8b8, #8da546);
+            flex-shrink: 0;
+        }
+
+            .hc-cover img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+                display: block;
+                transition: transform .4s ease;
+            }
+
+        .hc-card:hover .hc-cover img {
+            transform: scale(1.05);
+        }
+
+        .hc-cover-ph {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.8rem;
+        }
+
+        .hc-status {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            font-size: .6rem;
+            font-weight: 800;
+            padding: 2px 8px;
+            border-radius: 20px;
+        }
+
+        .hc-open {
+            background: rgba(125,149,61,.88);
+            color: #fff;
+        }
+
+        .hc-closed {
+            background: rgba(255,253,249,.92);
+            color: #c86a5c;
+            border: 1px solid rgba(200,106,92,.3);
+        }
+
+        .hc-emg {
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            font-size: .58rem;
+            font-weight: 800;
+            background: rgba(200,106,92,.9);
+            color: #fff;
+            padding: 2px 7px;
+            border-radius: 20px;
+        }
+
+        .hc-body {
+            padding: 10px 12px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            flex: 1;
+        }
+
+        .hc-name {
+            font-family: 'Fredoka', sans-serif;
+            font-size: .95rem;
+            font-weight: 700;
+            color: #45382e;
+            line-height: 1.2;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .hc-loc {
+            font-size: .68rem;
+            color: #7b6c58;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 3px;
+        }
+
+        .hc-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            margin-top: auto;
+            padding-top: 6px;
+            border-top: 1px solid #ede3d6;
+        }
+
+        .hc-hours {
+            font-size: .62rem;
+            color: #7b6c58;
+            font-weight: 700;
+        }
+
+        .hc-rating {
+            font-size: .65rem;
+            font-weight: 800;
+            color: #7d953d;
+            background: #eef4dd;
+            padding: 2px 7px;
+            border-radius: 20px;
+        }
+
+        @@media (max-width: 600px) {
+            #homeClinicsGrid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 10px;
+            }
+
+            .hc-cover {
+                height: 100px;
+            }
+        }
+
+        @@media (max-width: 380px) {
+            #homeClinicsGrid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+
+    <script>
+        (function(){
+            const products = @Html.Raw(ViewBag.FeaturedProductsJson ?? "[]");
+            const belt = document.getElementById('fpBelt');
+            if (!belt || !products.length) return;
+            const emoji = t => ({Dog:'🐕',Cat:'🐈',Bird:'🦜',Rabbit:'🐇',Fish:'🐟'}[t] || '🐾');
+            function card(p) {
+                const a = document.createElement('a');
+                a.className = 'fp-card';
+                a.href = '/Product/Products?storeId=' + p.storeId;
+                const price = (p.salePrice || p.price).toFixed(3);
+                a.innerHTML = `
+                    <div class="fp-img-box">
+                        ${p.imageUrl ? `<img src="${p.imageUrl}" alt="${p.name}" loading="lazy">` : `<span>${emoji(p.petType)}</span>`}
+                        <div class="fp-store-badge">🏪 ${p.storeName}</div>
+                    </div>
+                    <div class="fp-body">
+                        <div class="fp-name">${p.name}</div>
+                        ${p.desc ? `<div class="fp-desc">${p.desc}</div>` : ''}
+                        <div class="fp-price-row">
+                            <span class="fp-price">${price} JD</span>
+                            ${p.salePrice ? `<span class="fp-old">${p.price.toFixed(3)}</span><span class="fp-sale">Sale</span>` : ''}
+                        </div>
+                    </div>`;
+                return a;
+            }
+            let pool = [...products];
+            while (pool.length < 10) pool = [...pool, ...products];
+            pool = pool.slice(0, 12);
+            [...pool, ...pool].forEach(p => belt.appendChild(card(p)));
+        })();
+
+        (function () {
+            const reports = @Html.Raw(ViewBag.LostReportsJson ?? "[]");
+            const grid    = document.getElementById('lpGrid');
+            const ticker  = document.getElementById('lpTicker');
+            if (!grid) return;
+            const em = { bird:'🦜', rabbit:'🐇', duck:'🦆', dog:'🐕', cat:'🐈', hamster:'🐹' };
+            const ge = t => em[(t||'').toLowerCase()] || '🐾';
+            const ago = d => {
+                if (!d) return '';
+                const v = Math.round((Date.now() - new Date(d)) / 86400000);
+                return v === 0 ? 'Today' : v === 1 ? '1 day ago' : v + ' days ago';
+            };
+            function buildCard(r) {
+                const card = document.createElement('div');
+                card.className = 'lp-card';
+                const imgs = (r.images && r.images.length) ? r.images : (r.image ? [r.image] : []);
+                const multi = imgs.length > 1;
+                const imgSide = document.createElement('div');
+                imgSide.className = 'lp-img-side';
+                if (imgs.length) {
+                    imgs.forEach((src, i) => {
+                        const img = document.createElement('img');
+                        if (i === 0) img.classList.add('active');
+                        img.src = src; img.alt = r.name || ''; img.loading = 'lazy';
+                        imgSide.appendChild(img);
+                    });
+                    const hasRw = r.hasReward && parseFloat(r.reward) > 0;
+                    if (hasRw) {
+                        const rb = document.createElement('div');
+                        rb.className = 'lp-img-reward';
+                        rb.textContent = '🎁 ' + parseFloat(r.reward).toFixed(0) + ' JD';
+                        imgSide.appendChild(rb);
+                    }
+                    if (multi) {
+                        const ctr = document.createElement('div'); ctr.className = 'lp-iphoto'; ctr.textContent = '1/' + imgs.length; imgSide.appendChild(ctr);
+                        const prev = document.createElement('button'); prev.className = 'lp-iarr prev'; prev.innerHTML = '‹'; prev.type = 'button';
+                        const next = document.createElement('button'); next.className = 'lp-iarr next'; next.innerHTML = '›'; next.type = 'button';
+                        imgSide.appendChild(prev); imgSide.appendChild(next);
+                        const dotsWrap = document.createElement('div'); dotsWrap.className = 'lp-idots';
+                        imgs.forEach((_, i) => { const d = document.createElement('button'); d.className = 'lp-idot' + (i === 0 ? ' on' : ''); d.type = 'button'; dotsWrap.appendChild(d); });
+                        imgSide.appendChild(dotsWrap);
+                        let cur = 0;
+                        const allImgs = imgSide.querySelectorAll('img');
+                        const allDots = dotsWrap.querySelectorAll('.lp-idot');
+                        const goTo = idx => { allImgs[cur].classList.remove('active'); allDots[cur].classList.remove('on'); cur = ((idx % imgs.length) + imgs.length) % imgs.length; allImgs[cur].classList.add('active'); allDots[cur].classList.add('on'); ctr.textContent = (cur + 1) + '/' + imgs.length; };
+                        prev.addEventListener('click', e => { e.stopPropagation(); goTo(cur - 1); });
+                        next.addEventListener('click', e => { e.stopPropagation(); goTo(cur + 1); });
+                        allDots.forEach((d, i) => d.addEventListener('click', e => { e.stopPropagation(); goTo(i); }));
+                    }
+                } else {
+                    const ph = document.createElement('div'); ph.className = 'lp-img-ph'; ph.textContent = ge(r.animalType || r.AnimalType); imgSide.appendChild(ph);
+                }
+                card.appendChild(imgSide);
+                const name = r.name || r.Name || 'Unknown'; const type = r.animalType || r.AnimalType || ''; const breed = r.breed || r.Breed || '';
+                const color = r.color || r.Color || ''; const city = r.city || r.City || ''; const area = r.area || r.Area || '';
+                const phone = r.contactPhone || r.ContactPhone || ''; const a = ago(r.dateLost || r.DateLost); const hasRw = r.hasReward && parseFloat(r.reward) > 0;
+                const det = document.createElement('div'); det.className = 'lp-detail-side';
+                det.innerHTML = `<div class="lp-card-top"><div class="lp-pet-name">${name}</div><div class="lp-type-tag">${type}</div></div>
+                    <div class="lp-rows">${breed ? `<div class="lp-row"><strong>Breed</strong> ${breed}</div>` : ''}${color ? `<div class="lp-row"><strong>Color</strong> ${color}</div>` : ''}<div class="lp-row">📍 ${city}${area ? ' — ' + area : ''}</div>${phone ? `<div class="lp-row">📞 ${phone}</div>` : ''}</div>
+                    <div class="lp-card-bottom"><div class="lp-ago">🕒 ${a || '—'}</div>${hasRw ? `<div class="lp-reward-pill">🎁 ${parseFloat(r.reward).toFixed(0)} JD reward</div>` : ''}</div>`;
+                card.appendChild(det);
+                card.addEventListener('click', () => { window.location.href = '/Pet/Lost'; });
+                return card;
+            }
+            if (reports.length) { reports.slice(0, 6).forEach(r => grid.appendChild(buildCard(r))); } else { grid.style.display = 'none'; }
+            if (ticker && reports.length) {
+                [...reports, ...reports].forEach(r => {
+                    const imgs = (r.images && r.images.length) ? r.images : (r.image ? [r.image] : []);
+                    const el = document.createElement('a'); el.className = 'lp-ticker-item'; el.href = '/Pet/Lost';
+                    el.innerHTML = `<div class="lp-ticker-thumb">${imgs[0] ? `<img src="${imgs[0]}" alt="${r.name||''}">` : `<span>${ge(r.animalType||r.AnimalType)}</span>`}</div><span class="lp-ticker-name">${r.name||r.Name||'Unknown'}</span><span class="lp-ticker-city">${r.city||r.City||''}</span>`;
+                    ticker.appendChild(el);
+                });
+            }
+        })();
+
+        (function () {
+            const posts = @Html.Raw(ViewBag.AdoptionJson ?? "[]");
+            const grid  = document.getElementById('adoptionGrid');
+            if (!grid || !posts.length) return;
+            const em = { dog:'🐕', cat:'🐈', bird:'🦜', rabbit:'🐇', hamster:'🐹', snake:'🐍' };
+            const ge = t => em[(t||'').toLowerCase()] || '🐾';
+            posts.forEach(p => {
+                const imgs = (p.images && p.images.length) ? p.images : (p.image ? [p.image] : []);
+                const multi = imgs.length > 1;
+                const article = document.createElement('article'); article.className = 'animal-card';
+                const wrap = document.createElement('div'); wrap.className = 'adopt-img-wrap';
+                if (imgs.length) {
+                    imgs.forEach((src, i) => { const img = document.createElement('img'); if (i === 0) img.classList.add('acar-active'); img.src = src; img.alt = p.name || ''; img.loading = 'lazy'; wrap.appendChild(img); });
+                    if (multi) {
+                        const ctr = document.createElement('div'); ctr.className = 'acar-counter'; ctr.textContent = '1 / ' + imgs.length; wrap.appendChild(ctr);
+                        const prev = document.createElement('button'); prev.className = 'acar-arr prev'; prev.innerHTML = '‹'; prev.type = 'button';
+                        const next = document.createElement('button'); next.className = 'acar-arr next'; next.innerHTML = '›'; next.type = 'button';
+                        wrap.appendChild(prev); wrap.appendChild(next);
+                        const dotsWrap = document.createElement('div'); dotsWrap.className = 'acar-dots';
+                        imgs.forEach((_, i) => { const d = document.createElement('button'); d.className = 'acar-dot' + (i === 0 ? ' on' : ''); d.type = 'button'; dotsWrap.appendChild(d); });
+                        wrap.appendChild(dotsWrap);
+                        let cur = 0;
+                        const allImgs = wrap.querySelectorAll('img'); const allDots = dotsWrap.querySelectorAll('.acar-dot');
+                        const goTo = idx => { allImgs[cur].classList.remove('acar-active'); allDots[cur].classList.remove('on'); cur = ((idx % imgs.length) + imgs.length) % imgs.length; allImgs[cur].classList.add('acar-active'); allDots[cur].classList.add('on'); ctr.textContent = (cur + 1) + ' / ' + imgs.length; };
+                        prev.addEventListener('click', e => { e.stopPropagation(); goTo(cur - 1); });
+                        next.addEventListener('click', e => { e.stopPropagation(); goTo(cur + 1); });
+                        allDots.forEach((d, i) => d.addEventListener('click', e => { e.stopPropagation(); goTo(i); }));
+                    }
+                } else { const ph = document.createElement('div'); ph.className = 'adopt-img-ph'; ph.textContent = ge(p.type); wrap.appendChild(ph); }
+                article.appendChild(wrap);
+                const info = document.createElement('div');
+                info.innerHTML = `<strong>${p.name || 'Unknown'}</strong><ul>${p.breed ? `<li>Breed: ${p.breed}</li>` : ''}${p.age ? `<li>Age: ${p.age}</li>` : ''}${p.gender ? `<li>Gender: ${p.gender}</li>` : ''}${p.city ? `<li>📍 ${p.city}${p.area ? ' — ' + p.area : ''}</li>` : ''}${p.temperament ? `<li>Temperament: ${p.temperament}</li>` : ''}</ul>`;
+                article.appendChild(info);
+                article.style.cursor = 'pointer';
+                article.addEventListener('click', () => { window.location.href = '/Pet/Adapt'; });
+                grid.appendChild(article);
+            });
+        })();
+
+        (function () {
+            const clinics = @Html.Raw(ViewBag.HomeClinicsJson ?? "[]");
+            const grid    = document.getElementById('homeClinicsGrid');
+            if (!grid || !clinics.length) return;
+            clinics.forEach(c => {
+                const card = document.createElement('a'); card.className = 'hc-card'; card.href = '/Clinic/ClinicDetail/' + c.id;
+                const hours = (c.openTime && c.closeTime) ? c.openTime + ' – ' + c.closeTime : '—';
+                const stars = c.rating > 0 ? '⭐ ' + parseFloat(c.rating).toFixed(1) : 'New';
+                card.innerHTML = `<div class="hc-cover">${c.cover ? `<img src="${c.cover}" alt="${c.name}" loading="lazy">` : `<div class="hc-cover-ph">🏥</div>`}<span class="hc-status ${c.isOpen ? 'hc-open' : 'hc-closed'}">${c.isOpen ? '● Open' : '● Closed'}</span>${c.hasEmergency ? `<span class="hc-emg">🚨 Emergency</span>` : ''}</div><div class="hc-body"><div class="hc-name">${c.name}</div><div class="hc-loc">📍 ${c.city}${c.area ? ' — ' + c.area : ''}</div><div class="hc-row"><span class="hc-hours">🕐 ${hours}</span><span class="hc-rating">${stars}</span></div></div>`;
+                grid.appendChild(card);
+            });
+        })();
     </script>
 </body>
 </html>

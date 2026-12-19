@@ -618,6 +618,7 @@ button,input,textarea,select{
   display:grid;
   grid-template-columns:repeat(2, minmax(0,1fr));
   gap:12px;
+  margin:12px;
 }
 
 .info-item{
@@ -697,7 +698,7 @@ tbody tr:last-child td{
 
 .bottom-actions{
   display:grid;
-  grid-template-columns:1fr 1fr;
+  grid-template-columns:1fr 1fr 1fr;
   gap:14px;
   margin-top:12px;
 }
@@ -711,6 +712,7 @@ tbody tr:last-child td{
   cursor:pointer;
   transition:.25s ease;
   box-shadow:0 10px 20px rgba(90,76,57,0.10);
+  text-align:center;
 }
 
 .action-btn:hover{
@@ -725,20 +727,18 @@ tbody tr:last-child td{
   background:linear-gradient(180deg,#d19368 0%, #bb7751 100%);
 }
 
-.back-btn{
-  display:block;
-  margin:18px auto 0;
-  border:none;
-  background:transparent;
-  color:#4f4538;
-  font-weight:800;
-  cursor:pointer;
-  font-size:1rem;
+.back-btn {
+    display: block;
+    margin: 18px auto 0;
+    border: none;
+    background: transparent;
+    color: #4f4538;
+    font-weight: 800;
+    cursor: pointer;
+    font-size: 1rem;
+    text-align-last: center;
 }
 
-/* =========================
-   FOOTER
-========================= */
 
 /* =========================
    FOOTER

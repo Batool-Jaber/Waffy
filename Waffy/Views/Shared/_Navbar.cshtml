@@ -1,0 +1,264 @@
+﻿@{
+    var userId = Context.Session.GetInt32("UserId");
+    var isLoggedIn = userId != null;
+
+    var ctrl = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var action = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+
+    string Nav(string c, string a)
+        => (ctrl.Equals(c, StringComparison.OrdinalIgnoreCase) &&
+            action.Equals(a, StringComparison.OrdinalIgnoreCase))
+           ? "nav-link active" : "nav-link";
+
+    string NavC(string c)
+        => ctrl.Equals(c, StringComparison.OrdinalIgnoreCase)
+           ? "nav-link active" : "nav-link";
+}
+
+<header class="topbar">
+    <div class="header-shell">
+        <nav class="navbar">
+
+            @if (isLoggedIn)
+            {
+                @* ══════════════════════════════════════════════
+         نافبار بعد تسجيل الدخول
+         ══════════════════════════════════════════════ *@
+
+                <div class="left-nav desktop-nav desktop-links">
+                    <a asp-controller="Home" asp-action="Home_After" class="@Nav("Home", "Home_After")">Home</a>
+                    <a asp-controller="Clinic" asp-action="Clinics" class="@NavC("Clinic")">Clinics</a>
+                    <a asp-controller="Product" asp-action="Stores" class="@NavC("Product")">Stores</a>
+                    <a asp-controller="Pet" asp-action="Adapt" class="@Nav("Pet", "Adapt")">Adoption</a>
+                    <a asp-controller="Pet" asp-action="Lost" class="@Nav("Pet", "Lost")">Lost Pets</a>
+                </div>
+
+                <div class="logo-center">
+                    <img src="~/Images/logo.png" alt="Waffy" class="main-logo">
+                </div>
+
+                <div class="right-nav">
+
+                    <div class="desktop-nav desktop-links desktop-right-links">
+                        <div class="services-dropdown" id="servicesDropdown">
+                            <button class="nav-link dropdown-toggle" id="servicesToggle" type="button">
+                                Services <span class="dropdown-arrow">▼</span>
+                            </button>
+                            <div class="dropdown-menu" id="servicesMenu">
+                                <a asp-controller="Map" asp-action="Gps" class="dropdown-link">Map</a>
+                                <a asp-controller="Payment" asp-action="Donate" class="dropdown-link">Donations</a>
+                                <a asp-controller="Home" asp-action="Travel" class="dropdown-link">Law</a>
+                                <a asp-controller="Map" asp-action="Dangerous" class="dropdown-link">Dangerous Animal</a>
+                                <a asp-controller="Home" asp-action="Suport" class="dropdown-link">Technical Support</a>
+                                <a asp-controller="Home" asp-action="Faq" class="dropdown-link">FAQ</a>
+                            </div>
+                        </div>
+                        <a asp-controller="Home" asp-action="About" class="@Nav("Home", "About")">About Us</a>
+                    </div>
+
+                    <div class="nav-actions">
+                        <a asp-controller="Payment" asp-action="Cart" class="nav-icon" aria-label="Cart">
+                            <i class="fa-solid fa-cart-shopping"></i>
+                        </a>
+                        <a asp-controller="Home" asp-action="Notifications" class="nav-icon" aria-label="Notifications">
+                            <i class="fa-solid fa-bell"></i>
+                        </a>
+                        <a asp-controller="Account" asp-action="Profile" class="profile-btn" aria-label="Profile">
+                            <img src="~/Images/user.jpg" alt="Profile">
+                        </a>
+                        <a asp-controller="Account" asp-action="Logout" class="nav-link login-btn">Log out</a>
+                    </div>
+
+                    @* البرجر — خارج desktop-nav تماماً *@
+                    <div class="mobile-nav-wrap">
+                        <button class="menu-btn" id="menuBtn" type="button" aria-label="Open menu">☰</button>
+                        <div class="nav-links" id="navLinks">
+                            <div class="mobile-menu-logo"><img src="~/Images/logo.png" alt="Waffy"></div>
+                            <a asp-controller="Home" asp-action="Home_After" class="@Nav("Home", "Home_After")">Home</a>
+                            <a asp-controller="Clinic" asp-action="Clinics" class="@NavC("Clinic")">Clinics</a>
+                            <a asp-controller="Product" asp-action="Stores" class="@NavC("Product")">Stores</a>
+                            <a asp-controller="Pet" asp-action="Adapt" class="@Nav("Pet", "Adapt")">Adoption</a>
+                            <a asp-controller="Pet" asp-action="Lost" class="@Nav("Pet", "Lost")">Lost Pets</a>
+                            <a asp-controller="Map" asp-action="Gps" class="@Nav("Map", "Gps")">Map</a>
+                            <div class="mobile-services-block" id="mobileServicesBlock">
+                                <button class="mobile-services-toggle" id="mobileServicesToggle" type="button">
+                                    <span>Services</span><span class="dropdown-arrow">▼</span>
+                                </button>
+                                <div class="mobile-services-menu" id="mobileServicesMenu">
+                                    <a asp-controller="Payment" asp-action="Donate" class="dropdown-link">Donations</a>
+                                    <a asp-controller="Home" asp-action="Travel" class="dropdown-link">Law</a>
+                                    <a asp-controller="Map" asp-action="Dangerous" class="dropdown-link">Dangerous Animal</a>
+                                    <a asp-controller="Home" asp-action="Suport" class="dropdown-link">Technical Support</a>
+                                    <a asp-controller="Home" asp-action="Faq" class="dropdown-link">FAQ</a>
+                                </div>
+                            </div>
+                            <a asp-controller="Home" asp-action="About" class="@Nav("Home", "About")">About Us</a>
+                            <a asp-controller="Account" asp-action="Logout" class="nav-link login-btn">Log out</a>
+                        </div>
+                    </div>
+
+                </div>
+            }
+            else
+            {
+                @* ══════════════════════════════════════════════
+         نافبار قبل تسجيل الدخول
+         ══════════════════════════════════════════════ *@
+
+                <div class="left-nav desktop-nav">
+                    <a asp-controller="Home" asp-action="Home_Before" class="@Nav("Home", "Home_Before")">Home</a>
+                    <a asp-controller="Clinic" asp-action="Clinics" class="@NavC("Clinic")">Clinics</a>
+                    <a asp-controller="Product" asp-action="Stores" class="@NavC("Product")">Stores</a>
+                    <a asp-controller="Pet" asp-action="Adapt" class="@Nav("Pet", "Adapt")">Adoption</a>
+                </div>
+
+                <div class="logo-center">
+                    <img src="~/Images/logo.png" alt="Waffy" class="main-logo">
+                </div>
+
+                @* right-nav هنا ليس desktop-nav حتى يحتوي البرجر بشكل صحيح *@
+                <div class="right-nav">
+
+                    <div class="desktop-nav">
+                        <a asp-controller="Pet" asp-action="Lost" class="@Nav("Pet", "Lost")">Lost Pets</a>
+                        <a asp-controller="Map" asp-action="Gps" class="@Nav("Map", "Gps")">Map</a>
+                        <div class="services-dropdown" id="servicesDropdown">
+                            <button class="nav-link dropdown-toggle" id="servicesToggle" type="button">
+                                Services <span class="dropdown-arrow">▼</span>
+                            </button>
+                            <div class="dropdown-menu" id="servicesMenu">
+                                <a asp-controller="Payment" asp-action="Donate" class="dropdown-link">Donations</a>
+                                <a asp-controller="Home" asp-action="Travel" class="dropdown-link">Law</a>
+                                <a asp-controller="Map" asp-action="Dangerous" class="dropdown-link">Dangerous Animal</a>
+                                <a asp-controller="Home" asp-action="Suport" class="dropdown-link">Technical Support</a>
+                                <a asp-controller="Home" asp-action="Faq" class="dropdown-link">FAQ</a>
+                            </div>
+                        </div>
+                        <a asp-controller="Home" asp-action="About" class="@Nav("Home", "About")">About Us</a>
+                        <a asp-controller="Account" asp-action="Login" class="nav-link login-btn">Login</a>
+                    </div>
+
+                    @* البرجر — خارج desktop-nav تماماً *@
+                    <div class="mobile-nav-wrap">
+                        <button class="menu-btn" id="menuBtn" type="button" aria-label="Open menu">☰</button>
+                        <div class="nav-links" id="navLinks">
+                            <div class="mobile-menu-logo"><img src="~/Images/logo.png" alt="Waffy"></div>
+                            <a asp-controller="Home" asp-action="Home_Before" class="@Nav("Home", "Home_Before")">Home</a>
+                            <a asp-controller="Clinic" asp-action="Clinics" class="@NavC("Clinic")">Clinics</a>
+                            <a asp-controller="Product" asp-action="Stores" class="@NavC("Product")">Stores</a>
+                            <a asp-controller="Pet" asp-action="Adapt" class="@Nav("Pet", "Adapt")">Adoption</a>
+                            <a asp-controller="Pet" asp-action="Lost" class="@Nav("Pet", "Lost")">Lost Pets</a>
+                            <a asp-controller="Map" asp-action="Gps" class="@Nav("Map", "Gps")">Map</a>
+                            <div class="mobile-services-block" id="mobileServicesBlock">
+                                <button class="mobile-services-toggle" id="mobileServicesToggle" type="button">
+                                    <span>Services</span><span class="dropdown-arrow">▼</span>
+                                </button>
+                                <div class="mobile-services-menu" id="mobileServicesMenu">
+                                    <a asp-controller="Payment" asp-action="Donate" class="dropdown-link">Donations</a>
+                                    <a asp-controller="Home" asp-action="Travel" class="dropdown-link">Law</a>
+                                    <a asp-controller="Map" asp-action="Dangerous" class="dropdown-link">Dangerous Animal</a>
+                                    <a asp-controller="Home" asp-action="Suport" class="dropdown-link">Technical Support</a>
+                                    <a asp-controller="Home" asp-action="Faq" class="dropdown-link">FAQ</a>
+                                </div>
+                            </div>
+                            <a asp-controller="Home" asp-action="About" class="@Nav("Home", "About")">About Us</a>
+                            <a asp-controller="Account" asp-action="Login" class="nav-link login-btn">Login</a>
+                        </div>
+                    </div>
+
+                </div>
+            }
+
+        </nav>
+    </div>
+</header>
+
+@* ══ JavaScript — مغلّف بـ DOMContentLoaded لضمان جاهزية الـ DOM ══ *@
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        var menuBtn              = document.getElementById("menuBtn");
+        var navLinks             = document.getElementById("navLinks");
+        var servicesToggle       = document.getElementById("servicesToggle");
+        var servicesDropdown     = document.getElementById("servicesDropdown");
+        var mobileServicesToggle = document.getElementById("mobileServicesToggle");
+        var mobileServicesBlock  = document.getElementById("mobileServicesBlock");
+
+        if (menuBtn && navLinks) {
+            menuBtn.addEventListener("click", function (e) {
+                e.stopPropagation();
+                navLinks.classList.toggle("open");
+            });
+        }
+
+        if (servicesToggle && servicesDropdown) {
+            servicesToggle.addEventListener("click", function (e) {
+                e.stopPropagation();
+                servicesDropdown.classList.toggle("open");
+            });
+        }
+
+        if (mobileServicesToggle && mobileServicesBlock) {
+            mobileServicesToggle.addEventListener("click", function (e) {
+                e.stopPropagation();
+                mobileServicesBlock.classList.toggle("open");
+            });
+        }
+
+        document.querySelectorAll(".nav-links .nav-link, .nav-links .dropdown-link").forEach(function (link) {
+            link.addEventListener("click", function () {
+                if (window.innerWidth <= 1188) {
+                    if (navLinks)            navLinks.classList.remove("open");
+                    if (mobileServicesBlock) mobileServicesBlock.classList.remove("open");
+                }
+            });
+        });
+
+        document.addEventListener("click", function (e) {
+            if (servicesDropdown && !servicesDropdown.contains(e.target)) {
+                servicesDropdown.classList.remove("open");
+            }
+            if (navLinks && menuBtn &&
+                !navLinks.contains(e.target) && !menuBtn.contains(e.target)) {
+                navLinks.classList.remove("open");
+                if (mobileServicesBlock) mobileServicesBlock.classList.remove("open");
+            }
+        });
+
+        window.addEventListener("resize", function () {
+            if (window.innerWidth > 1188) {
+                if (navLinks)            navLinks.classList.remove("open");
+                if (mobileServicesBlock) mobileServicesBlock.classList.remove("open");
+            }
+        });
+    });
+</script>
+
+@* ══ Back Button Protection — يمنع العودة بعد Logout ══ *@
+@if (isLoggedIn)
+{
+    <script>
+        // حماية صفحات ما بعد الدخول من زر Back بعد Logout
+        (function () {
+            // نضع علامة في sessionStorage تثبت أن المستخدم شاف هذه الصفحة وهو مسجل دخول
+            sessionStorage.setItem("wasLoggedIn", "true");
+
+            // عند ظهور الصفحة من الـ cache (bfcache) نتحقق من الـ Session
+            window.addEventListener("pageshow", function (e) {
+                if (e.persisted) {
+                    // الصفحة جاءت من bfcache — تحقق من الـ server
+                    fetch("/Account/CheckSession", { cache: "no-store" })
+                        .then(function (r) { return r.json(); })
+                        .then(function (data) {
+                            if (!data.loggedIn) {
+                                // Session انتهت — أعد توجيهه لـ Login
+                                window.location.replace("/Account/Login");
+                            }
+                        })
+                        .catch(function () {
+                            window.location.replace("/Account/Login");
+                        });
+                }
+            });
+        })();
+    </script>
+}

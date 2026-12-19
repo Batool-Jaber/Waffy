@@ -1,497 +1,260 @@
-const pets = [
-  {
-    id: 1,
-    type: "dog",
-    name: "Max",
-    breed: "Golden Retriever",
-    age: "3 years",
-    size: "Medium",
-    temperament: "Friendly, Energetic",
-    likes: 128,
-    vaccinations: ["Rabies", "DHPP", "Kennel Cough"],
-    health: "Healthy",
-    gender: "Male",
-    description: "A playful and affectionate dog who loves people and outdoor fun.",
-    image: "../Images/adapt/golden.png"
-  },
-  {
-    id: 2,
-    type: "dog",
-    name: "Bella",
-    breed: "Beagle",
-    age: "2 years",
-    size: "Small",
-    temperament: "Playful, Affectionate",
-    likes: 94,
-    vaccinations: ["Rabies", "DHPP"],
-    health: "Mild allergy history",
-    gender: "Female",
-    description: "A sweet and lively companion who enjoys cuddles and short walks.",
-    image: "../Images/adapt/Beagle.png"
-  },
-  {
-    id: 3,
-    type: "dog",
-    name: "Rocky",
-    breed: "German Shepherd",
-    age: "4 years",
-    size: "Large",
-    temperament: "Loyal, Protective",
-    likes: 141,
-    vaccinations: ["Rabies", "DHPP", "Bordetella"],
-    health: "Healthy",
-    gender: "Male",
-    description: "A smart, loyal dog with a calm nature and strong protective instincts.",
-    image: "../Images/adapt/German Shepherd.png"
-  },
-  {
-    id: 4,
-    type: "dog",
-    name: "Daisy",
-    breed: "Shih Tzu",
-    age: "1 year",
-    size: "Small",
-    temperament: "Sweet, Gentle",
-    likes: 87,
-    vaccinations: ["Rabies", "DHPP"],
-    health: "Healthy",
-    gender: "Female",
-    description: "A gentle little dog who loves quiet spaces and soft attention.",
-    image: "../Images/adapt/Shih.png"
-  },
-  {
-    id: 5,
-    type: "cat",
-    name: "Luna",
-    breed: "Persian Cat",
-    age: "2 years",
-    size: "Small",
-    temperament: "Calm, Elegant",
-    likes: 122,
-    vaccinations: ["Rabies", "FVRCP"],
-    health: "Healthy",
-    gender: "Female",
-    description: "A beautiful calm cat who loves soft beds and peaceful corners.",
-    image: "../Images/adapt/PersianCat.png"
-  },
-  {
-    id: 6,
-    type: "cat",
-    name: "Milo",
-    breed: "Orange Tabby",
-    age: "1.5 years",
-    size: "Medium",
-    temperament: "Curious, Friendly",
-    likes: 110,
-    vaccinations: ["Rabies", "FVRCP"],
-    health: "Healthy",
-    gender: "Male",
-    description: "A curious cat who enjoys playtime, people, and sunny windows.",
-    image: "../Images/adapt/OrangeTabby.png"
-  },
-  {
-    id: 7,
-    type: "rabbit",
-    name: "Snowy",
-    breed: "Mini Lop",
-    age: "1 year",
-    size: "Small",
-    temperament: "Gentle, Quiet",
-    likes: 76,
-    vaccinations: ["Routine Check Complete"],
-    health: "Healthy",
-    gender: "Female",
-    description: "A quiet little rabbit with a soft personality and a gentle heart.",
-    image: "../Images/adapt/MiniLop.png"
-  },
-  {
-    id: 8,
-    type: "rabbit",
-    name: "Coco",
-    breed: "Dutch Rabbit",
-    age: "8 months",
-    size: "Small",
-    temperament: "Playful, Alert",
-    likes: 68,
-    vaccinations: ["Routine Check Complete"],
-    health: "Healthy",
-    gender: "Male",
-    description: "An alert and playful rabbit who enjoys hopping and exploring.",
-    image: "../Images/adapt/DutchRabbit.png"
-  },
-  {
-    id: 9,
-    type: "bird",
-    name: "Sunny",
-    breed: "Budgie",
-    age: "10 months",
-    size: "Small",
-    temperament: "Cheerful, Social",
-    likes: 83,
-    vaccinations: ["Health Check Complete"],
-    health: "Healthy",
-    gender: "Female",
-    description: "A cheerful bird with a bright personality and sweet chirps.",
-    image: "../Images/adapt/Budgie.png"
-  },
-  {
-    id: 10,
-    type: "bird",
-    name: "Kiwi",
-    breed: "Lovebird",
-    age: "1 year",
-    size: "Small",
-    temperament: "Active, Affectionate",
-    likes: 72,
-    vaccinations: ["Health Check Complete"],
-    health: "Healthy",
-    gender: "Male",
-    description: "An active and affectionate bird who enjoys interaction and toys.",
-    image: "../Images/adapt/Lovebird.png"
-  },
-  {
-    id: 11,
-    type: "snake",
-    name: "Nova",
-    breed: "Ball Python",
-    age: "2 years",
-    size: "Medium",
-    temperament: "Calm, Curious",
-    likes: 61,
-    vaccinations: ["Vet Exam Complete"],
-    health: "Healthy",
-    gender: "Female",
-    description: "A calm snake with a curious nature and beautiful patterns.",
-    image: "../Images/adapt/BallPython.png"
-  },
-  {
-    id: 12,
-    type: "snake",
-    name: "Sandy",
-    breed: "Corn Snake",
-    age: "1.5 years",
-    size: "Medium",
-    temperament: "Docile, Active",
-    likes: 58,
-    vaccinations: ["Vet Exam Complete"],
-    health: "Healthy",
-    gender: "Male",
-    description: "A docile snake that is easy to handle and full of movement.",
-    image: "../Images/adapt/CornSnake.png"
-  },
-  {
-    id: 13,
-    type: "hamster",
-    name: "Nibbles",
-    breed: "Syrian Hamster",
-    age: "7 months",
-    size: "Small",
-    temperament: "Cute, Shy",
-    likes: 66,
-    vaccinations: ["Routine Check Complete"],
-    health: "Healthy",
-    gender: "Female",
-    description: "A shy and adorable hamster who loves cozy spaces and seeds.",
-    image: "../Images/adapt/SyrianHamster.png"
-  },
-  {
-    id: 14,
-    type: "hamster",
-    name: "Peanut",
-    breed: "Dwarf Hamster",
-    age: "6 months",
-    size: "Tiny",
-    temperament: "Fast, Playful",
-    likes: 71,
-    vaccinations: ["Routine Check Complete"],
-    health: "Healthy",
-    gender: "Male",
-    description: "A tiny playful hamster with lots of energy and charm.",
-    image: "../Images/adapt/Dwarf.png"
-  }
-];
+function safeStr(val) { return (val ?? "").toString(); }
 
-const petsGrid = document.getElementById("petsGrid");
 const filterButtons = document.querySelectorAll(".filter-item");
 const modal = document.getElementById("detailsModal");
 const modalContent = document.getElementById("modalContent");
 const toast = document.getElementById("toast");
 const searchInput = document.getElementById("petSearch");
+const petsGrid = document.getElementById("petsGrid");
 
 let currentFilter = "all";
 let currentSearch = "";
 
-/* ===== CART BADGE ===== */
-function getCart() {
-  return JSON.parse(localStorage.getItem("waffyCart") || "[]");
-}
-
-function updateCartBadge() {
-  const cartCount = document.getElementById("cartCount");
-  if (!cartCount) return;
-
-  const cart = getCart();
-  const totalItems = cart.reduce((sum, item) => sum + (item.quantity || 1), 0);
-  cartCount.textContent = totalItems;
-}
-
-function temperamentBars(text) {
-  let count = 3;
-  if (text.includes("Energetic") || text.includes("Protective") || text.includes("Active")) count = 4;
-  if (text.includes("Gentle") || text.includes("Calm") || text.includes("Quiet")) count = 3;
-
-  return `
-    <div class="temper-boxes">
-      ${Array.from({ length: 5 }, (_, i) => `<span class="${i < count ? "on" : ""}"></span>`).join("")}
-    </div>
-  `;
-}
-
-function getFilteredPets() {
-  let filteredPets = currentFilter === "all"
-    ? [...pets]
-    : pets.filter((pet) => pet.type === currentFilter);
-
-  if (currentSearch.trim()) {
+// ══════════════════════════════════
+// FILTER
+// ══════════════════════════════════
+function applyFilters() {
+    const articles = petsGrid?.querySelectorAll("article.pet-item") ?? [];
     const query = currentSearch.trim().toLowerCase();
-    filteredPets = filteredPets.filter((pet) =>
-      pet.name.toLowerCase().includes(query) ||
-      pet.breed.toLowerCase().includes(query) ||
-      pet.size.toLowerCase().includes(query) ||
-      pet.temperament.toLowerCase().includes(query)
-    );
-  }
-
-  return filteredPets;
-}
-
-function renderPets() {
-  const filteredPets = getFilteredPets();
-
-  if (!filteredPets.length) {
-    petsGrid.innerHTML = `
-      <div class="empty-state">
-        <h3>No pets found</h3>
-        <p>Try another filter or search keyword.</p>
-      </div>
-    `;
-    return;
-  }
-
-  petsGrid.innerHTML = filteredPets.map((pet) => `
-    <article class="pet-item">
-      <div class="pet-thumb">
-        <img src="${pet.image}" alt="${pet.name}">
-      </div>
-
-      <div class="pet-info">
-        <h3>${pet.name}</h3>
-        <p><strong>Breed:</strong> ${pet.breed}</p>
-        <p><strong>Age:</strong> ${pet.age}</p>
-        <p><strong>Size:</strong> ${pet.size}</p>
-        <p><strong>Temperament:</strong> ${pet.temperament}</p>
-        ${temperamentBars(pet.temperament)}
-      </div>
-
-      <div class="pet-actions">
-        <div class="like-wrap">
-          <button class="like-btn" data-like="${pet.id}">❤</button>
-          <span class="likes-count"><span id="likes-${pet.id}">${pet.likes}</span> likes</span>
-        </div>
-
-        <button class="olive-btn" data-reserve="${pet.id}">Reserve</button>
-        <button class="olive-btn secondary-btn" data-details="${pet.id}">View Details</button>
-      </div>
-    </article>
-  `).join("");
-}
-
-function openDetails(petId) {
-  const pet = pets.find((item) => item.id === Number(petId));
-  if (!pet) return;
-
-  modalContent.innerHTML = `
-    <div class="modal-layout">
-      <div class="modal-image-box">
-        <img src="${pet.image}" alt="${pet.name}">
-      </div>
-
-      <div class="modal-info">
-        <h3>${pet.name}</h3>
-        <p><strong>Breed:</strong> ${pet.breed}</p>
-        <p><strong>Age:</strong> ${pet.age}</p>
-        <p><strong>Size:</strong> ${pet.size}</p>
-        <p><strong>Gender:</strong> ${pet.gender}</p>
-        <p><strong>Temperament:</strong> ${pet.temperament}</p>
-        <p><strong>Health Status:</strong> ${pet.health}</p>
-        <p><strong>Description:</strong> ${pet.description}</p>
-
-        <div class="modal-grid">
-          <div class="modal-box">
-            <h4>Vaccinations</h4>
-            <ul>
-              ${pet.vaccinations.map((item) => `<li>${item}</li>`).join("")}
-            </ul>
-          </div>
-
-          <div class="modal-box">
-            <h4>Adoption Notes</h4>
-            <ul>
-              <li>Friendly with gentle handling</li>
-              <li>Needs a loving home</li>
-              <li>Vet-checked before adoption</li>
-              <li>Ready for reservation</li>
-            </ul>
-          </div>
-        </div>
-      </div>
-    </div>
-  `;
-
-  modal.classList.remove("hidden");
-}
-
-function closeDetails() {
-  modal.classList.add("hidden");
-}
-
-function showToast(message) {
-  toast.textContent = message;
-  toast.classList.add("show");
-
-  clearTimeout(showToast.timer);
-  showToast.timer = setTimeout(() => {
-    toast.classList.remove("show");
-  }, 3200);
-}
-
-function initFadeUpAnimation() {
-  const fadeElements = document.querySelectorAll(".fade-up");
-
-  if ("IntersectionObserver" in window) {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("show");
-            observer.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.15 }
-    );
-
-    fadeElements.forEach((el) => observer.observe(el));
-  } else {
-    fadeElements.forEach((el) => el.classList.add("show"));
-  }
-}
-
-function initDesktopServicesMenu() {
-  const dropdown = document.getElementById("servicesDropdown");
-  const toggle = document.getElementById("servicesToggle");
-
-  if (!dropdown || !toggle) return;
-
-  toggle.addEventListener("click", (e) => {
-    e.stopPropagation();
-    dropdown.classList.toggle("open");
-  });
-
-  document.addEventListener("click", (e) => {
-    if (!dropdown.contains(e.target)) {
-      dropdown.classList.remove("open");
-    }
-  });
-}
-
-function initMobileMenu() {
-  const menuBtn = document.getElementById("menuBtn");
-  const navLinks = document.getElementById("navLinks");
-  const mobileServicesBlock = document.getElementById("mobileServicesBlock");
-  const mobileServicesToggle = document.getElementById("mobileServicesToggle");
-
-  if (menuBtn && navLinks) {
-    menuBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      navLinks.classList.toggle("open");
+    articles.forEach(card => {
+        const type = safeStr(card.dataset.type).toLowerCase();
+        const text = safeStr(card.textContent).toLowerCase();
+        const matchFilter = currentFilter === "all" || type === currentFilter;
+        const matchSearch = !query || text.includes(query);
+        card.style.display = (matchFilter && matchSearch) ? "" : "none";
     });
-
-    document.addEventListener("click", (e) => {
-      if (!navLinks.contains(e.target) && !menuBtn.contains(e.target)) {
-        navLinks.classList.remove("open");
-      }
-    });
-  }
-
-  if (mobileServicesBlock && mobileServicesToggle) {
-    mobileServicesToggle.addEventListener("click", () => {
-      mobileServicesBlock.classList.toggle("open");
-    });
-  }
+    const visible = [...articles].filter(c => c.style.display !== "none");
+    const empty = petsGrid?.querySelector(".empty-state");
+    if (empty) { empty.style.display = visible.length === 0 ? "" : "none"; }
+    else if (visible.length === 0) {
+        petsGrid?.insertAdjacentHTML("beforeend", `<div class="empty-state" id="dynamicEmpty"><h3>No pets found</h3><p>Try another filter or search keyword.</p></div>`);
+    } else { document.getElementById("dynamicEmpty")?.remove(); }
 }
-
-filterButtons.forEach((btn) => {
-  btn.addEventListener("click", () => {
-    filterButtons.forEach((item) => item.classList.remove("active"));
-    btn.classList.add("active");
-    currentFilter = btn.dataset.filter;
-    renderPets();
-  });
+filterButtons.forEach(btn => {
+    btn.addEventListener("click", () => {
+        filterButtons.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentFilter = btn.dataset.filter;
+        applyFilters();
+    });
 });
-
 if (searchInput) {
-  searchInput.addEventListener("input", (e) => {
-    currentSearch = e.target.value;
-    renderPets();
-  });
+    searchInput.addEventListener("input", e => { currentSearch = e.target.value; applyFilters(); });
 }
 
-document.addEventListener("click", (e) => {
-  const likeBtn = e.target.closest("[data-like]");
-  const reserveBtn = e.target.closest("[data-reserve]");
-  const detailsBtn = e.target.closest("[data-details]");
-  const closeBtn = e.target.closest("[data-close-modal]");
+// ══════════════════════════════════
+// MODAL — View Details با carousel
+// ══════════════════════════════════
+function openDetails(petId) {
+    const btn = petsGrid?.querySelector(`[data-details="${petId}"]`);
+    if (!btn || !modalContent) return;
 
-  if (likeBtn) {
-    const petId = Number(likeBtn.dataset.like);
-    const pet = pets.find((item) => item.id === petId);
-    if (!pet) return;
+    const name = safeStr(btn.dataset.name);
+    const breed = safeStr(btn.dataset.breed);
+    const age = safeStr(btn.dataset.age);
+    const gender = safeStr(btn.dataset.gender);
+    const city = safeStr(btn.dataset.city);
+    const area = safeStr(btn.dataset.area);
+    const color = safeStr(btn.dataset.color);
+    const temperament = safeStr(btn.dataset.temperament);
+    const health = safeStr(btn.dataset.health);
+    const description = safeStr(btn.dataset.description);
+    const phone = safeStr(btn.dataset.phone);
+    const contact = safeStr(btn.dataset.contact);
+    const vacc = safeStr(btn.dataset.vacc);
+    const code = safeStr(btn.dataset.code);
 
-    pet.likes += 1;
-    const counter = document.getElementById(`likes-${petId}`);
-    if (counter) counter.textContent = pet.likes;
-    likeBtn.classList.add("active");
-    return;
-  }
+    // ✅ قراءة كل الصور من data-images (pipe-separated)
+    const imagesRaw = safeStr(btn.dataset.images || btn.dataset.image);
+    const images = imagesRaw.split("|").map(s => s.trim()).filter(s => s.length > 0);
+    if (images.length === 0) images.push("../Images/adapt/golden.png");
 
-  if (reserveBtn) {
-    const petId = Number(reserveBtn.dataset.reserve);
-    const pet = pets.find((item) => item.id === petId);
-    if (!pet) return;
+    const type = safeStr(btn.closest("article")?.dataset.type);
+    const typeEmoji = { dog: "🐕", cat: "🐱", bird: "🐦", rabbit: "🐰", hamster: "🐹", snake: "🐍" }[type] ?? "🐾";
+    const vaccOk = vacc.toLowerCase().includes("vaccinated") && !vacc.includes("Not");
 
-    showToast(`Thank you for reserving ${pet.name}! We’re so happy and grateful for your kindness. Your reservation has been received successfully.`);
-    return;
-  }
+    // ── Carousel HTML — show/hide (أكثر موثوقية من translateX) ──
+    const carHtml = images.length > 1
+        ? `<div id="adMdCar" style="position:relative;border-radius:14px;overflow:hidden;background:#f5f5f5">
+               ${images.map((src, i) => `
+                   <img src="${src}" alt="${name}" id="adMdImg${i}"
+                        style="width:100%;height:220px;object-fit:cover;border-radius:14px;display:${i === 0 ? 'block' : 'none'}">
+               `).join("")}
+               <button onclick="adMdMove(-1)"
+                       style="position:absolute;top:50%;left:8px;transform:translateY(-50%);
+                              width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.85);
+                              border:none;font-size:15px;font-weight:700;cursor:pointer;
+                              display:flex;align-items:center;justify-content:center;
+                              color:#3d7a10;z-index:2">‹</button>
+               <button onclick="adMdMove(1)"
+                       style="position:absolute;top:50%;right:8px;transform:translateY(-50%);
+                              width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.85);
+                              border:none;font-size:15px;font-weight:700;cursor:pointer;
+                              display:flex;align-items:center;justify-content:center;
+                              color:#3d7a10;z-index:2">›</button>
+               <div style="position:absolute;bottom:7px;left:50%;transform:translateX(-50%);
+                           display:flex;gap:5px;z-index:2">
+                   ${images.map((_, i) => `
+                       <button onclick="adMdGo(${i})" id="adMdDot${i}"
+                               style="width:7px;height:7px;border-radius:50%;border:none;padding:0;
+                                      cursor:pointer;background:${i === 0 ? "#fff" : "rgba(255,255,255,.5)"};
+                                      transition:background .2s"></button>
+                   `).join("")}
+               </div>
+               <span id="adMdCnt"
+                     style="position:absolute;top:7px;right:10px;background:rgba(0,0,0,.45);
+                            color:#fff;font-size:.68rem;font-weight:700;padding:2px 7px;
+                            border-radius:20px;z-index:2">1 / ${images.length}</span>
+           </div>`
+        : `<img src="${images[0]}" alt="${name}" style="width:100%;border-radius:14px;object-fit:cover;max-height:220px">`;
 
-  if (detailsBtn) {
-    openDetails(detailsBtn.dataset.details);
-    return;
-  }
+    modalContent.innerHTML = `
+        <div class="modal-layout">
+            <div class="modal-image-box">${carHtml}</div>
+            <div class="modal-info">
+                <h3>${typeEmoji} ${name}</h3>
+                <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1rem">
+                    <span style="background:rgba(151,173,77,0.16);color:#59652a;padding:.25rem .9rem;border-radius:999px;font-size:.8rem;font-weight:800">Available for Adoption 🐾</span>
+                </div>
+                <div class="modal-grid">
+                    ${breed ? `<div class="modal-box" style="padding:.7rem 1rem"><div style="font-size:.72rem;color:var(--muted);font-weight:800;text-transform:uppercase;margin-bottom:.25rem">🐾 Breed</div><strong>${breed}</strong></div>` : ""}
+                    <div class="modal-box" style="padding:.7rem 1rem"><div style="font-size:.72rem;color:var(--muted);font-weight:800;text-transform:uppercase;margin-bottom:.25rem">🎂 Age</div><strong>${age || "Unknown"}</strong></div>
+                    <div class="modal-box" style="padding:.7rem 1rem"><div style="font-size:.72rem;color:var(--muted);font-weight:800;text-transform:uppercase;margin-bottom:.25rem">⚧ Gender</div><strong>${gender || "Unknown"}</strong></div>
+                    ${color ? `<div class="modal-box" style="padding:.7rem 1rem"><div style="font-size:.72rem;color:var(--muted);font-weight:800;text-transform:uppercase;margin-bottom:.25rem">🎨 Color</div><strong>${color}</strong></div>` : ""}
+                    <div class="modal-box" style="padding:.7rem 1rem"><div style="font-size:.72rem;color:var(--muted);font-weight:800;text-transform:uppercase;margin-bottom:.25rem">📍 Location</div><strong>${city}${area ? " — " + area : ""}</strong></div>
+                    <div class="modal-box" style="padding:.7rem 1rem"><div style="font-size:.72rem;color:var(--muted);font-weight:800;text-transform:uppercase;margin-bottom:.25rem">⚡ Temperament</div><strong>${temperament || "Friendly"}</strong></div>
+                </div>
+                ${description ? `<div class="modal-box" style="margin-top:.8rem"><h4>📝 About ${name}</h4><p>${description}</p></div>` : ""}
+                <div class="modal-box" style="margin-top:.8rem">
+                    <h4>🏥 Health & Care</h4>
+                    <div style="display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.4rem">
+                        <span style="background:${vaccOk ? "#e8f5e9" : "#fce4ec"};color:${vaccOk ? "#2e7d32" : "#c62828"};padding:.8rem;border-radius:10px;font-size:.78rem;font-weight:800">${vacc || "Unknown"}</span>
+                        <span style="background:#e3f2fd;color:#1565c0;padding:.8rem;border-radius:10px;font-size:.78rem;font-weight:800">${health || "Healthy"}</span>
+                    </div>
+                </div>
+                <div class="modal-box" style="margin-top:.8rem;background:rgba(255,248,225,0.8);border-color:rgba(255,224,130,0.5)">
+                    <h4 style="color:#e65100">📞 Contact Information</h4>
+                    ${contact ? `<p><strong>Name:</strong> ${contact}</p>` : ""}
+                    ${phone ? `<p><strong>Phone:</strong> ${phone}</p>` : ""}
+                    <p style="font-size:.78rem;color:var(--muted);margin-top:.4rem">Contact the owner directly to arrange adoption.</p>
+                </div>
+            </div>
+        </div>
+    `;
 
-  if (closeBtn) {
-    closeDetails();
-  }
+    window._adMdIdx = 0;
+    window._adMdCount = images.length;
+    modal?.classList.remove("hidden");
+}
+
+// ✅ Carousel controls للـ modal في Adapt
+window.adMdMove = function (dir) {
+    window._adMdIdx = ((window._adMdIdx + dir) + window._adMdCount) % window._adMdCount;
+    adMdGo(window._adMdIdx);
+};
+window.adMdGo = function (idx) {
+    window._adMdIdx = idx;
+    // ✅ show/hide بدل translateX
+    for (let i = 0; i < window._adMdCount; i++) {
+        const img = document.getElementById(`adMdImg${i}`);
+        if (img) img.style.display = i === idx ? 'block' : 'none';
+    }
+    const cnt = document.getElementById("adMdCnt");
+    if (cnt) cnt.textContent = `${idx + 1} / ${window._adMdCount}`;
+    for (let i = 0; i < window._adMdCount; i++) {
+        const dot = document.getElementById(`adMdDot${i}`);
+        if (dot) dot.style.background = i === idx ? "#fff" : "rgba(255,255,255,.5)";
+    }
+};
+
+function closeDetails() { modal?.classList.add("hidden"); }
+
+// ══════════════════════════════════
+// TOAST
+// ══════════════════════════════════
+function showToast(message) {
+    if (!toast) return;
+    toast.textContent = message;
+    toast.classList.add("show");
+    clearTimeout(showToast._timer);
+    showToast._timer = setTimeout(() => toast.classList.remove("show"), 3200);
+}
+
+// ══════════════════════════════════
+// LIKE
+// ══════════════════════════════════
+document.addEventListener("click", async e => {
+    const likeBtn = e.target.closest("[data-like]");
+    if (!likeBtn) return;
+    const isLoggedIn = document.body.dataset.loggedIn === "true";
+    if (!isLoggedIn) { showToast("❤️ Please login to like this pet!"); return; }
+    const postId = likeBtn.dataset.like;
+    const counter = document.getElementById(`likes-${postId}`);
+    try {
+        const res = await fetch(`/Pet/ToggleLike?postId=${postId}`, {
+            method: "POST",
+            headers: { "RequestVerificationToken": document.querySelector('[name="__RequestVerificationToken"]')?.value ?? "" }
+        });
+        const data = await res.json();
+        if (data.liked) likeBtn.classList.add("active"); else likeBtn.classList.remove("active");
+        if (counter) counter.textContent = data.count;
+    } catch (err) { console.error("Like error:", err); }
 });
 
-document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape") closeDetails();
+// ══════════════════════════════════
+// DETAILS + CLOSE
+// ══════════════════════════════════
+document.addEventListener("click", e => {
+    const detailsBtn = e.target.closest("[data-details]");
+    const closeBtn = e.target.closest("[data-close-modal]");
+    if (detailsBtn) { openDetails(detailsBtn.dataset.details); return; }
+    if (closeBtn) { closeDetails(); }
+});
+document.addEventListener("keydown", e => {
+    if (e.key === "Escape") { closeDetails(); closeReserveModal?.(); }
 });
 
+// ══════════════════════════════════
+// RESERVE MODAL
+// ══════════════════════════════════
+function openReserveModal(petId, petName) {
+    document.getElementById("reservePostId").value = petId;
+    document.getElementById("reservePetName").textContent = petName;
+    document.getElementById("reserveModal").classList.remove("hidden");
+}
+function closeReserveModal() { document.getElementById("reserveModal").classList.add("hidden"); }
+
+// ══════════════════════════════════
+// NAVBAR + INIT
+// ══════════════════════════════════
+function initFadeUpAnimation() {
+    const els = document.querySelectorAll(".fade-up");
+    if ("IntersectionObserver" in window) {
+        const obs = new IntersectionObserver(entries => {
+            entries.forEach(entry => { if (entry.isIntersecting) { entry.target.classList.add("show"); obs.unobserve(entry.target); } });
+        }, { threshold: 0.15 });
+        els.forEach(el => obs.observe(el));
+    } else { els.forEach(el => el.classList.add("show")); }
+}
+function initDesktopServicesMenu() {
+    const dropdown = document.getElementById("servicesDropdown");
+    const toggle = document.getElementById("servicesToggle");
+    if (!dropdown || !toggle) return;
+    toggle.addEventListener("click", e => { e.stopPropagation(); dropdown.classList.toggle("open"); });
+    document.addEventListener("click", e => { if (!dropdown.contains(e.target)) dropdown.classList.remove("open"); });
+}
+function initMobileMenu() {
+    const menuBtn = document.getElementById("menuBtn");
+    const navLinks = document.getElementById("navLinks");
+    const msBlock = document.getElementById("mobileServicesBlock");
+    const msToggle = document.getElementById("mobileServicesToggle");
+    if (menuBtn && navLinks) {
+        menuBtn.addEventListener("click", e => { e.stopPropagation(); navLinks.classList.toggle("open"); });
+        document.addEventListener("click", e => { if (!navLinks.contains(e.target) && e.target !== menuBtn) navLinks.classList.remove("open"); });
+    }
+    if (msBlock && msToggle) msToggle.addEventListener("click", () => msBlock.classList.toggle("open"));
+}
 document.addEventListener("DOMContentLoaded", () => {
-  updateCartBadge();
-  renderPets();
-  initFadeUpAnimation();
-  initDesktopServicesMenu();
-  initMobileMenu();
+    initFadeUpAnimation(); initDesktopServicesMenu(); initMobileMenu();
+    document.getElementById("reserveModal")?.querySelector(".modal-overlay")?.addEventListener("click", closeReserveModal);
 });

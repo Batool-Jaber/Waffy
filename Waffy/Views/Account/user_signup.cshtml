@@ -62,12 +62,9 @@
                                 </div>
                             </div>
 
-                            <div class="social-btns">
-                                <button type="button" class="social-btn google"><i class="fa-brands fa-google"></i> Continue with Google</button>
-                                <button type="button" class="social-btn facebook"><i class="fa-brands fa-facebook-f"></i> Continue with Facebook</button>
-                            </div>
+                           
 
-                            <div class="divider"><span>Or create a new account</span></div>
+                            <div class="divider"><span>create a new account</span></div>
 
                             <div class="fg">
                                 <div class="f fw">
@@ -78,33 +75,53 @@
 
                                 <div class="f fw">
                                     <label class="lbl">Email Address <span class="req">*</span></label>
-                                    <input class="inp" name="email" id="email" type="email" oninput="ce(this)" />
+                                    <input class="inp"
+                                           name="email"
+                                           id="email"
+                                           type="email"
+                                           pattern="[a-zA-Z0-9._%+-]+@@gmail\.com$"
+                                           title="Email must end with @@gmail.com"
+                                           oninput="ce(this)" />
                                     <div class="ferr" id="e-email">Please enter a valid email.</div>
                                 </div>
                                 <div class="f fw">
                                     <label class="lbl">Phone Number <span class="req">*</span></label>
                                     <div class="ph-wrap">
                                         <span class="ph-pre">+962</span>
-                                        <input class="inp" name="phone" id="phone" type="tel" placeholder="7X XXX XXXX" oninput="ce(this)" />
+                                        <input class="inp" name="phone" id="sw-ophone" type="tel"
+                                               placeholder="7X XXX XXXX"
+                                               oninput="swCe(this); validateJordanPhone(this)"
+                                               maxlength="10" />
                                     </div>
                                     <div class="ferr" id="e-phone">Please enter a valid phone number.</div>
                                 </div>
                                 <div class="fg">
                                     <div class="f">
-                                        <label class="lbl">City <span class="req">*</span></label>
-                                        <select class="inp" name="city" id="city" oninput="ce(this)">
-                                            <option value="">Select your city</option>
-                                            <option>Amman</option>
-                                            <option>Zarqa</option>
-                                            <option>Irbid</option>
-                                            <option>Aqaba</option>
-                                            <option>Salt</option>
-                                            <option>Madaba</option>
-                                            <option>Karak</option>
-                                            <option>Jerash</option>
-                                            <option>Other</option>
+                                        <label class="lbl">Governorate <span class="req">*</span></label>
+                                        <select class="inp" name="city" id="regCity"
+                                                onchange="updateDistricts('regCity','regArea')"
+                                                oninput="ce(this)" required>
+                                            <option value="">— Select governorate —</option>
+                                            @{
+                                                var locs = System.Text.Json.JsonSerializer
+                                                .Deserialize<List<System.Text.Json.JsonElement>>(
+                                                ViewBag.LocationsJson as string ?? "[]");
+                                            }
+                                            @foreach (var g in locs ?? new())
+                                            {
+                                                <option value="@g.GetProperty("name").GetString()">
+                                                    @g.GetProperty("name").GetString()
+                                                </option>
+                                            }
                                         </select>
-                                        <div class="ferr" id="e-city">Please select your city.</div>
+                                        <div class="ferr" id="e-city">Please select your governorate.</div>
+                                    </div>
+
+                                    <div class="f">
+                                        <label class="lbl">Area / District</label>
+                                        <select class="inp" name="area" id="regArea">
+                                            <option value="">— Select governorate first —</option>
+                                        </select>
                                     </div>
 
 
@@ -157,5 +174,49 @@
     </div>
 
     <script src="~/js/user-signup.js"></script>
+    <script>
+        const _locations = @Html.Raw(ViewBag.LocationsJson ?? "[]");
+
+        function updateDistricts(cityId, areaId) {
+            const city = document.getElementById(cityId).value;
+            const sel  = document.getElementById(areaId);
+            sel.innerHTML = '<option value="">— Select area —</option>';
+
+            const gov = _locations.find(g => g.name === city);
+            if (!gov) return;
+
+            gov.districts.forEach(d => {
+                const opt = document.createElement('option');
+                opt.value       = d;
+                opt.textContent = d;
+                sel.appendChild(opt);
+            });
+        }
+
+                // Phone validation — Jordanian numbers only
+        function validateJordanPhone(input) {
+            var val = input.value.trim().replace(/[\s\-]/g, '');
+
+            // إزالة البادئات الدولية للعرض
+            if (val.startsWith('+962')) val = '0' + val.slice(4);
+            else if (val.startsWith('962')) val = '0' + val.slice(3);
+            else if (/^7[789]/.test(val) && val.length === 9) val = '0' + val;
+
+            var valid = /^07[789]\d{7}$/.test(val);
+            var errEl = document.getElementById('e-phone');
+
+            if (!valid && input.value.length > 0) {
+                input.style.borderColor = '#e74c3c';
+                if (errEl) {
+                    errEl.textContent = '⚠ Enter a valid number: 077, 078, or 079 followed by 7 digits';
+                    errEl.style.display = 'block';
+                }
+            } else {
+                input.style.borderColor = '';
+                if (errEl) errEl.style.display = 'none';
+            }
+            return valid;
+        }
+    </script>
 </body>
 </html>

@@ -1,0 +1,574 @@
+﻿@{
+    Layout = "~/Views/SuperAdmin/_SuperAdminLayout.cshtml";
+    ViewData["Title"] = "Waffy — Super Admin | Store Details";
+    ViewData["ActiveSection"] = "shop";
+    ViewData["ActivePage"] = "stores";
+    ViewData["PageTitle"] = "Store Details";
+    ViewData["BreadcrumbParent"] = "Shop";
+    ViewData["BreadcrumbCurrent"] = "Stores";
+}
+
+<main class="wa-main" id="waMain">
+
+    @if (ViewBag.Success != null)
+    {
+        <div style="margin:0 0 12px;padding:12px 16px;background:var(--success-soft);border:1px solid rgba(47,158,95,.3);border-radius:12px;font-weight:800;color:var(--success);font-size:.86rem;">
+            @ViewBag.Success
+        </div>
+    }
+
+    <section class="page-hero">
+        <div>
+            <h1 id="heroTitle">🏪 Store Details</h1>
+            <p id="heroSub">Full store profile — products, orders, documents, and actions.</p>
+        </div>
+        <div class="page-hero-actions">
+            <a class="btn btn-outline btn-sm" asp-controller="SuperAdmin" asp-action="Stores">← Back to Stores</a>
+            <button class="btn btn-warning btn-sm" onclick="openM('warnModal')">⚠️ Warn</button>
+            <button class="btn btn-danger btn-sm" onclick="openM('suspendModal')">🔒 Suspend</button>
+        </div>
+    </section>
+
+    <div class="page-body">
+
+        <!-- Store profile card -->
+        <div style="background:#fff;border:1px solid var(--border);border-radius:var(--r-xl);padding:22px;margin-bottom:16px;box-shadow:var(--shadow);">
+            <div style="display:flex;align-items:flex-start;gap:20px;flex-wrap:wrap;">
+                <div style="width:80px;height:80px;border-radius:22px;background:var(--brand-xlight);border:1px solid var(--border);display:grid;place-items:center;font-size:2.2rem;flex-shrink:0;overflow:hidden;" id="storeAvatar">🏪</div>
+                <div style="flex:1;min-width:200px;">
+                    <div style="font-family:'Fredoka',sans-serif;font-size:1.6rem;font-weight:700;color:var(--brand-dark);" id="storeName">—</div>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;" id="storeBadges"></div>
+                    <div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;font-size:.84rem;font-weight:700;color:var(--text-muted);" id="storeMeta"></div>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:8px;flex-shrink:0;" id="storeActions"></div>
+            </div>
+        </div>
+
+        <!-- KPI -->
+        <div class="kpi-grid kpi-grid-4" style="margin-bottom:16px;">
+            <div class="kpi-card c1"><div class="kpi-ico green">📦</div><div class="kpi-val" id="ksProducts">—</div><div class="kpi-label">Products</div></div>
+            <div class="kpi-card c2"><div class="kpi-ico blue">🛒</div><div class="kpi-val" id="ksOrders">—</div><div class="kpi-label">Total Orders</div></div>
+            <div class="kpi-card c1"><div class="kpi-ico green">💰</div><div class="kpi-val" id="ksRevenue">—</div><div class="kpi-label">Revenue</div></div>
+
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs-bar" id="tabsBar">
+            <button class="tab-btn active" onclick="showTab('products',this)">📦 Products</button>
+            <button class="tab-btn" onclick="showTab('orders',this)">🛒 Orders</button>
+            <button class="tab-btn" onclick="showTab('customers',this)">👥 Customers</button>  <!-- ← أضف -->
+            <button class="tab-btn" onclick="showTab('documents',this)">📋 Documents</button>
+            <button class="tab-btn" onclick="showTab('info',this)">ℹ️ Store Info</button>
+        </div>
+
+        <!-- TAB: PRODUCTS -->
+        <div id="tab-products">
+            <div class="table-card">
+                <div class="table-head-bar">
+                    <div class="table-head-title">Product List</div>
+                    <div style="display:flex;gap:8px;">
+                        <select class="sel-wrap" style="height:36px;width:auto;min-width:150px;font-size:.78rem;" id="prodStatusFilter" onchange="renderProducts()">
+                            <option value="">All Statuses</option>
+                            <option value="active">Active</option>
+                            <option value="hidden">Hidden</option>
+                            <option value="out">Out of Stock</option>
+                        </select>
+                        <div class="search-wrap" style="height:36px;min-width:200px;border-radius:10px;">
+                            <span style="font-size:.9rem;color:var(--text-muted);">🔍</span>
+                            <input type="text" id="prodSearch" placeholder="Search product..." oninput="renderProducts()" style="font-size:.82rem;" />
+                        </div>
+                    </div>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>Product</th><th>Price</th><th>Stock</th><th>Status</th><th>Actions</th></tr></thead>
+                        <tbody id="productsTBody"></tbody>
+                    </table>
+                </div>
+                <div class="pagination-bar"><div class="pag-info" id="prodPagInfo"></div></div>
+            </div>
+        </div>
+
+        <!-- TAB: ORDERS -->
+        <div id="tab-orders" style="display:none;">
+            <div class="table-card">
+                <div class="table-head-bar">
+                    <div class="table-head-title">Order History</div>
+                    <div style="display:flex;gap:8px;">
+                        <select class="sel-wrap" style="height:36px;width:auto;min-width:150px;font-size:.78rem;" id="orderStatusFilter" onchange="renderOrders()">
+                            <option value="">All Statuses</option>
+                            <option value="pending">Pending</option>
+                            <option value="confirmed">Confirmed</option>
+                            <option value="delivered">Delivered</option>
+                            <option value="cancelled">Cancelled</option>
+                        </select>
+                        <div class="search-wrap" style="height:36px;min-width:200px;border-radius:10px;">
+                            <span style="font-size:.9rem;color:var(--text-muted);">🔍</span>
+                            <input type="text" id="orderSearch" placeholder="Search order or customer..." oninput="renderOrders()" style="font-size:.82rem;" />
+                        </div>
+                    </div>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>Order ID</th><th>Customer</th><th>Items</th><th>Items Total</th><th>Delivery</th><th>Grand Total</th><th>Date</th><th>Status</th></tr></thead>
+                        <tbody id="ordersTBody"></tbody>
+                    </table>
+                </div>
+                <div class="pagination-bar"><div class="pag-info" id="orderPagInfo"></div></div>
+            </div>
+        </div>
+        <!-- TAB: CUSTOMERS -->
+        <div id="tab-customers" style="display:none;">
+            <div class="table-card">
+                <div class="table-head-bar">
+                    <div class="table-head-title">Store Customers</div>
+                    <div class="search-wrap" style="height:36px;min-width:200px;">
+                        <span style="color:var(--text-muted);">🔍</span>
+                        <input type="text" id="custSearch"
+                               placeholder="Search customer..."
+                               oninput="renderCustomers()"
+                               style="font-size:.82rem;" />
+                    </div>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Customer</th>
+                                <th>Email</th>
+                                <th>Phone</th>
+                                <th>Orders</th>
+                                <th>Total Spent</th>
+                                <th>Last Order</th>
+                            </tr>
+                        </thead>
+                        <tbody id="customersTBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <!-- TAB: DOCUMENTS -->
+        <div id="tab-documents" style="display:none;">
+            <div class="table-card">
+                <div class="table-head-bar">
+                    <div class="table-head-title">📋 Verification Documents</div>
+                    <div style="font-size:.8rem;font-weight:700;color:var(--text-muted);">
+                        Click a document to preview · Approve or Reject each file
+                    </div>
+                </div>
+                <div style="padding:20px;display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px;" id="docsGrid"></div>
+            </div>
+        </div>
+
+        <!-- TAB: INFO -->
+        <div id="tab-info" style="display:none;">
+            <div class="table-card">
+                <div class="table-head-bar"><div class="table-head-title">Store Information</div></div>
+                <div style="padding:20px;" id="storeInfoGrid"></div>
+            </div>
+        </div>
+
+    </div>
+</main>
+
+</div>
+
+<!-- Warn Modal -->
+<div class="modal-overlay" id="warnModal">
+    <div class="modal-box" style="max-width:500px;">
+        <div class="modal-head"><div class="modal-title">⚠️ Send Warning</div><button class="dp-close" onclick="closeM('warnModal')">✕</button></div>
+        <div class="modal-body">
+            <div style="background:var(--warning-soft);border:1px solid rgba(226,163,58,.2);border-radius:12px;padding:12px;font-size:.82rem;font-weight:700;color:#9b6000;margin-bottom:14px;">Warning will be recorded in moderation history.</div>
+            <div class="field"><label>Warning Type</label><select id="warnType"><option>Policy violation</option><option>Misleading product information</option><option>High complaint volume</option><option>Repeated delivery delays</option></select></div>
+            <div class="field"><label>Warning Message</label><textarea id="warnMessage" placeholder="Write the warning..."></textarea></div>
+        </div>
+        <div class="modal-footer"><button class="btn btn-outline" onclick="closeM('warnModal')">Cancel</button><button class="btn btn-warning" onclick="sendWarning()">Send Warning</button></div>
+    </div>
+</div>
+
+<!-- Suspend Modal -->
+<div class="modal-overlay" id="suspendModal">
+    <div class="modal-box" style="max-width:500px;">
+        <div class="modal-head"><div class="modal-title">🔒 Suspend Store</div><button class="dp-close" onclick="closeM('suspendModal')">✕</button></div>
+        <div class="modal-body">
+            <div class="field"><label>Reason</label><select id="suspendReason"><option>Policy violation</option><option>Multiple complaints</option><option>Unpaid dues</option><option>Invalid documents</option><option>Suspicious activity</option></select></div>
+            <div class="field"><label>Duration</label><select id="suspendDuration"><option>7 days</option><option>30 days</option><option>90 days</option><option>Permanent</option></select></div>
+            <div class="field"><label>Message to Store</label><textarea id="suspendMessage" placeholder="Explain..."></textarea></div>
+        </div>
+        <div class="modal-footer"><button class="btn btn-outline" onclick="closeM('suspendModal')">Cancel</button><button class="btn btn-danger" onclick="submitSuspend()">Suspend Store</button></div>
+    </div>
+</div>
+
+<!-- Image Preview Modal -->
+<div class="modal-overlay" id="imgPreviewModal" onclick="closeM('imgPreviewModal')">
+    <div style="max-width:90vw;max-height:90vh;display:flex;align-items:center;justify-content:center;">
+        <img id="imgPreviewSrc" src="" alt="Document Preview"
+             style="max-width:100%;max-height:85vh;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.4);">
+    </div>
+</div>
+
+<!-- POST Forms -->
+<form id="approveForm" method="post" asp-action="ApproveStore" asp-controller="SuperAdmin">@Html.AntiForgeryToken()<input type="hidden" name="storeId" value="@ViewBag.StoreId"><input type="hidden" name="from" value="details"></form>
+<form id="rejectFormD" method="post" asp-action="RejectStore" asp-controller="SuperAdmin">@Html.AntiForgeryToken()<input type="hidden" name="storeId" value="@ViewBag.StoreId"><input type="hidden" name="from" value="details"></form>
+<form id="reactivateFormD" method="post" asp-action="ReactivateStore" asp-controller="SuperAdmin">@Html.AntiForgeryToken()<input type="hidden" name="storeId" value="@ViewBag.StoreId"><input type="hidden" name="from" value="details"></form>
+<form id="deleteFormD" method="post" asp-action="DeleteStore" asp-controller="SuperAdmin">@Html.AntiForgeryToken()<input type="hidden" name="storeId" value="@ViewBag.StoreId"></form>
+<form id="suspendFormD" method="post" asp-action="SuspendStore" asp-controller="SuperAdmin">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="storeId" value="@ViewBag.StoreId">
+    <input type="hidden" name="from" value="details">
+    <input type="hidden" name="reason" id="suspendReasonD">
+    <input type="hidden" name="duration" id="suspendDurationD">
+    <input type="hidden" name="message" id="suspendMessageD">
+</form>
+
+<script src="~/js/superAdminClinic.js"></script>
+
+@section PageScripts {
+    <script>
+        // ══ البيانات الحقيقية من قاعدة البيانات ══
+                // إلى هذا ✅ — أضف customers هنا:
+        const storeData = @Html.Raw(ViewBag.StoreDataJson ?? "{}");
+        const products  = @Html.Raw(ViewBag.ProductsJson ?? "[]");
+        const orders    = @Html.Raw(ViewBag.OrdersJson ?? "[]");
+        const docs      = @Html.Raw(ViewBag.DocsJson ?? "[]");
+        const customers = @Html.Raw(ViewBag.CustomersJson ?? "[]");
+        const STORE_ID  = @ViewBag.StoreId;
+
+        // ══ AntiForgery Token ══
+        function getToken() {
+            const input = document.querySelector('input[name="__RequestVerificationToken"]');
+            return input ? input.value : '';
+        }
+
+        // ══ Status Badge ══
+        function statusBadge(s) {
+            const m = {
+                active:    ['badge-success', '✅ Active'],
+                hidden:    ['badge-muted',   '🙈 Hidden'],
+                out:       ['badge-danger',  '⚠️ Out of Stock'],
+                pending:   ['badge-warning', '⏳ Pending'],
+                confirmed: ['badge-info',    '✔ Confirmed'],
+                delivered: ['badge-success', '📦 Delivered'],
+                cancelled: ['badge-danger',  '❌ Cancelled'],
+                suspended: ['badge-danger',  '🔒 Suspended'],
+                rejected:  ['badge-muted',   '❌ Rejected'],
+                approved:  ['badge-success', '✅ Approved']
+            };
+            const [c, l] = m[s] || ['badge-muted', s];
+            return `<span class="badge ${c}">${l}</span>`;
+        }
+
+        // ══ INIT ══
+        function initPage() {
+            if (!storeData || !storeData.id) return;
+            const s = storeData;
+
+            document.title = `Waffy — ${s.name}`;
+            document.getElementById('heroTitle').textContent = `🏪 ${s.name}`;
+            document.getElementById('heroSub').textContent   = `${s.city || ''} · Joined ${s.joined || ''}`;
+                    const avatarEl = document.getElementById('storeAvatar');
+        if (s.logoUrl) {
+            avatarEl.innerHTML = `<img src="${s.logoUrl}" alt="${s.name}"
+                style="width:100%;height:100%;object-fit:cover;border-radius:22px;">`;
+        } else {
+            avatarEl.textContent = '🏪';
+        }
+            document.getElementById('storeName').textContent   = s.name;
+            document.getElementById('storeBadges').innerHTML   = statusBadge(s.status);
+            document.getElementById('storeMeta').innerHTML     =
+                `<span>👤 ${s.owner || '—'}</span><span>📧 ${s.email || '—'}</span><span>📞 ${s.phone || '—'}</span><span>📅 Joined ${s.joined || '—'}</span>`;
+
+            document.getElementById('ksProducts').textContent = s.products || 0;
+            document.getElementById('ksOrders').textContent   = s.orders   || 0;
+            document.getElementById('ksRevenue').textContent  = s.revenue > 0 ? Number(s.revenue).toLocaleString() + ' JD' : '0 JD';
+
+
+            // أزرار الأكشن حسب الحالة
+            let btns = '';
+            if (s.status === 'pending')
+                btns = `<button class="btn btn-success btn-sm" onclick="document.getElementById('approveForm').submit()">✅ Approve</button>
+                        <button class="btn btn-danger btn-sm" onclick="document.getElementById('rejectFormD').submit()">❌ Reject</button>`;
+            else if (s.status === 'active')
+                btns = `<button class="btn btn-warning btn-sm" onclick="openM('suspendModal')">🔒 Suspend</button>`;
+            else if (s.status === 'suspended')
+                btns = `<button class="btn btn-success btn-sm" onclick="document.getElementById('reactivateFormD').submit()">✅ Reactivate</button>`;
+            else if (s.status === 'rejected')
+                btns = `<button class="btn btn-success btn-sm" onclick="document.getElementById('approveForm').submit()">✅ Approve</button>`;
+
+            document.getElementById('storeActions').innerHTML =
+                btns + `<button class="btn btn-danger btn-sm" onclick="confirmDelete()">🗑 Delete</button>`;
+
+            renderProducts();
+            renderStoreInfo();
+        }
+                function showTab(name, btn) {
+            // إخفاء كل التابات
+            ['products','orders','customers','documents','info'].forEach(t => {
+                const el = document.getElementById('tab-' + t);
+                if (el) el.style.display = 'none';
+            });
+            // إزالة active من كل الأزرار
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            // إظهار التاب المطلوب
+            const target = document.getElementById('tab-' + name);
+            if (target) target.style.display = 'block';
+            if (btn) btn.classList.add('active');
+            // استدعاء دالة الرسم المناسبة
+            if (name === 'orders')    renderOrders();
+            if (name === 'customers') renderCustomers();
+            if (name === 'documents') renderDocuments();
+            if (name === 'info')      renderStoreInfo();
+        }
+        // ══ PRODUCTS ══
+        function renderProducts() {
+            const q  = (document.getElementById('prodSearch')?.value || '').toLowerCase();
+            const sf = document.getElementById('prodStatusFilter')?.value || '';
+            const data = products.filter(p =>
+                (!q  || p.name.toLowerCase().includes(q)) &&
+                (!sf || p.status === sf)
+            );
+            document.getElementById('productsTBody').innerHTML = data.length
+                ? data.map(p => `
+                    <tr>
+                        <td>
+                            <div style="display:flex;align-items:center;gap:10px;">
+                               <div style="width:38px;height:38px;border-radius:10px;background:var(--brand-xlight);
+             display:grid;place-items:center;font-size:1.1rem;flex-shrink:0;overflow:hidden;
+             position:relative;">
+            ${p.images && p.images.length
+                ? `<img src="${p.images[0]}" style="width:100%;height:100%;object-fit:cover;"
+                       onerror="this.parentElement.textContent='📦'">
+                   ${p.images.length > 1
+                       ? `<span style="position:absolute;bottom:1px;right:2px;font-size:8px;
+                                       background:rgba(0,0,0,.5);color:#fff;border-radius:4px;
+                                       padding:1px 3px;">${p.images.length}</span>`
+                       : ''}`
+                : '📦'}
+        </div>
+                                <div class="cell-title">${p.name}</div>
+                            </div>
+                        </td>
+                        <td><strong style="color:var(--brand-dark);">${Number(p.price).toFixed(2)} JD</strong></td>
+                        <td style="color:${p.stock === 0 ? 'var(--danger)' : 'var(--text)'};">${p.stock === 0 ? '⚠️ Out of stock' : p.stock + ' units'}</td>
+                        <td>${statusBadge(p.status)}</td>
+                        <td>-</td>
+                    </tr>`).join('')
+                : `<tr><td colspan="5" style="text-align:center;padding:28px;color:var(--text-muted);">No products yet.</td></tr>`;
+            document.getElementById('prodPagInfo').textContent = `Showing ${data.length} of ${products.length} products`;
+        }
+
+        async function toggleProductVisibility(id, btn) {
+            const fd = new FormData();
+            fd.append('id', id);
+            try {
+                const res  = await fetch('/StoreAdmin/ToggleVisibility', { method: 'POST', body: fd });
+                const data = await res.json();
+                if (data.success) {
+                    const p = products.find(x => x.id === id);
+                    if (p) { p.status = p.status === 'hidden' ? 'active' : 'hidden'; renderProducts(); }
+                }
+            } catch (e) { toast('Action failed', 'danger'); }
+        }
+
+        // ══ ORDERS ══
+        function renderOrders() {
+            const q  = (document.getElementById('orderSearch')?.value || '').toLowerCase();
+            const sf = document.getElementById('orderStatusFilter')?.value || '';
+            const data = orders.filter(o =>
+                (!q  || (o.orderCode || o.id || '').toLowerCase().includes(q) || (o.cust || '').toLowerCase().includes(q)) &&
+                (!sf || o.status === sf)
+            );
+            document.getElementById('ordersTBody').innerHTML = data.length
+                ? data.map(o => `
+                    <tr>
+                        <td><strong style="color:var(--brand-dark);font-family:'Fredoka',sans-serif;">${o.orderCode || o.id}</strong></td>
+                        <td>
+                            <div style="font-weight:800;">${o.cust || '—'}</div>
+                            <div style="font-size:.76rem;color:var(--text-muted);">${o.phone || ''}</div>
+                        </td>
+                        <td style="font-size:.82rem;color:var(--text-muted);max-width:180px;white-space:normal;">${Array.isArray(o.items) && o.items.length ? o.items.join(', ') : '—'}</td>
+                               <td>${Number(o.itemsTotal || 0).toFixed(3)} JD</td>
+        <td>${Number(o.deliveryFee || 0).toFixed(3)} JD</td>
+        <td><strong style="color:var(--success);">${Number(o.total || 0).toFixed(3)} JD</strong></td>
+                        <td style="font-size:.8rem;color:var(--text-muted);">${o.date || '—'}</td>
+                        <td>${statusBadge(o.status)}</td>
+                    </tr>`).join('')
+                : `<tr><td colspan="6" style="text-align:center;padding:28px;color:var(--text-muted);">No orders yet.</td></tr>`;
+            document.getElementById('orderPagInfo').textContent = `Showing ${data.length} of ${orders.length} orders`;
+        }
+
+        // ══ DOCUMENTS ══
+        function renderDocuments() {
+            const grid = document.getElementById('docsGrid');
+            if (!docs || docs.length === 0) {
+                grid.innerHTML = '<div style="padding:28px;color:var(--text-muted);font-weight:700;grid-column:1/-1;">No documents uploaded yet.</div>';
+                return;
+            }
+
+            grid.innerHTML = docs.map(d => {
+                const isApproved = d.status === 'approved';
+                const isRejected = d.status === 'rejected';
+                const border = isApproved ? 'rgba(47,158,95,.3)' : isRejected ? 'rgba(217,83,79,.3)' : 'rgba(226,163,58,.3)';
+                const bg     = isApproved ? 'var(--success-soft)' : isRejected ? 'var(--danger-soft)' : 'var(--warning-soft)';
+                const badge  = isApproved ? 'badge-success' : isRejected ? 'badge-danger' : 'badge-warning';
+                const label  = isApproved ? '✅ Approved' : isRejected ? '❌ Rejected' : '⏳ Pending';
+
+                const preview = d.isImage
+                    ? `<div onclick="previewImg('${d.fileUrl}')" style="cursor:zoom-in;margin-bottom:12px;">
+                           <img src="${d.fileUrl}" alt="${d.label}"
+                               style="width:100%;height:150px;object-fit:cover;border-radius:10px;border:1px solid var(--border);">
+                           <div style="text-align:center;font-size:.75rem;color:var(--text-muted);margin-top:4px;font-weight:700;">🔍 Click to enlarge</div>
+                       </div>`
+                    : `<a href="${d.fileUrl}" target="_blank"
+                           style="display:flex;align-items:center;gap:10px;padding:14px;background:rgba(0,0,0,.03);border:1px dashed var(--border);border-radius:10px;margin-bottom:12px;text-decoration:none;color:var(--brand-dark);font-weight:800;font-size:.84rem;">
+                           <span style="font-size:1.8rem;">📄</span>
+                           <div>
+                               <div>${d.label}</div>
+                               <div style="font-size:.76rem;color:var(--text-muted);font-weight:600;">Click to open PDF</div>
+                           </div>
+                           <span style="margin-left:auto;font-size:.8rem;color:var(--brand);">↗ Open</span>
+                       </a>`;
+
+                const approveBtn = !isApproved
+                    ? `<form method="post" action="/SuperAdmin/ApproveDocument" style="display:inline;">
+                           <input type="hidden" name="__RequestVerificationToken" value="${getToken()}">
+                           <input type="hidden" name="docId"   value="${d.id}">
+                           <input type="hidden" name="storeId" value="${STORE_ID}">
+                           <button type="submit" class="btn btn-success btn-xs">✅ Approve</button>
+                       </form>` : '';
+
+                const rejectBtn = !isRejected
+                    ? `<form method="post" action="/SuperAdmin/RejectDocument" style="display:inline;margin-left:6px;">
+                           <input type="hidden" name="__RequestVerificationToken" value="${getToken()}">
+                           <input type="hidden" name="docId"   value="${d.id}">
+                           <input type="hidden" name="storeId" value="${STORE_ID}">
+                           <button type="submit" class="btn btn-danger btn-xs">❌ Reject</button>
+                       </form>` : '';
+
+                return `
+                    <div style="background:${bg};border:1.5px solid ${border};border-radius:var(--r-lg);padding:18px;">
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+                            <div style="font-size:.9rem;font-weight:900;color:var(--brand-dark);">${d.label}</div>
+                            <span class="badge ${badge}">${label}</span>
+                        </div>
+                        ${preview}
+                        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                            <div style="font-size:.76rem;color:var(--text-muted);font-weight:700;">📅 Uploaded ${d.uploadedAt}</div>
+                            <div>${approveBtn}${rejectBtn}</div>
+                        </div>
+                    </div>`;
+            }).join('');
+        }
+
+        function previewImg(url) {
+            document.getElementById('imgPreviewSrc').src = url;
+            openM('imgPreviewModal');
+        }
+
+        // ══ STORE INFO ══
+        function renderStoreInfo() {
+            const s = storeData;
+            document.getElementById('storeInfoGrid').innerHTML = `
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                    <div class="dp-info-item"><div class="dp-info-label">Store Name</div><div class="dp-info-val">${s.name || '—'}</div></div>
+                    <div class="dp-info-item"><div class="dp-info-label">Owner</div><div class="dp-info-val">${s.owner || '—'}</div></div>
+                    <div class="dp-info-item"><div class="dp-info-label">Email</div><div class="dp-info-val">${s.email || '—'}</div></div>
+                    <div class="dp-info-item"><div class="dp-info-label">Phone</div><div class="dp-info-val">${s.phone || '—'}</div></div>
+                    <div class="dp-info-item"><div class="dp-info-label">City</div><div class="dp-info-val">📍 ${s.city || '—'}</div></div>
+                    <div class="dp-info-item"><div class="dp-info-label">Status</div><div style="margin-top:4px;">${statusBadge(s.status)}</div></div>
+                    <div class="dp-info-item"><div class="dp-info-label">Joined</div><div class="dp-info-val">${s.joined || '—'}</div></div>
+                    <div class="dp-info-item"><div class="dp-info-label">Delivery</div><div class="dp-info-val">${s.deliveryAvailable ? '✅ Yes' : '❌ No'}</div></div>
+                    ${s.description ? `<div class="dp-info-item" style="grid-column:1/-1;"><div class="dp-info-label">Description</div><div style="font-size:.86rem;font-weight:700;color:var(--text);margin-top:6px;line-height:1.6;">${s.description}</div></div>` : ''}
+                </div>`;
+        }
+
+        // ══ ACTIONS ══
+        function confirmDelete() {
+            if (confirm(`Delete "${storeData.name}" permanently? This cannot be undone.`))
+                document.getElementById('deleteFormD').submit();
+        }
+
+        function submitSuspend() {
+            document.getElementById('suspendReasonD').value   = document.getElementById('suspendReason').value;
+            document.getElementById('suspendDurationD').value = document.getElementById('suspendDuration').value;
+            document.getElementById('suspendMessageD').value  = document.getElementById('suspendMessage').value;
+            closeM('suspendModal');
+            document.getElementById('suspendFormD').submit();
+        }
+
+               async function sendWarning() {
+            const type    = document.getElementById('warnType').value;
+            const message = document.getElementById('warnMessage').value.trim();
+            if (!message) { toast('Please write a warning message.', 'warning'); return; }
+
+            const fd = new FormData();
+            fd.append('storeId',     STORE_ID);
+            fd.append('warnType',    type);
+            fd.append('warnMessage', message);
+            fd.append('__RequestVerificationToken', getToken());
+
+            try {
+                const res  = await fetch('/SuperAdmin/WarnStore', { method:'POST', body:fd });
+                const data = await res.json();
+                if (data.success) {
+                    closeM('warnModal');
+                    toast('⚠️ Warning sent and recorded.', 'warning');
+                }
+            } catch(e) { toast('Error sending warning.', 'danger'); }
+        }
+
+        // ══ MODAL ══
+        function openM(id)  { const m = document.getElementById(id); if (m) m.classList.add('open'); }
+        function closeM(id) { const m = document.getElementById(id); if (m) m.classList.remove('open'); }
+        document.querySelectorAll('.modal-overlay').forEach(m =>
+            m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); }));
+
+        // ══ TOAST ══
+        function toast(msg, type = 'success') {
+            const c  = { success: 'var(--success)', danger: 'var(--danger)', warning: '#9b6000' };
+            const bg = { success: 'var(--success-soft)', danger: 'var(--danger-soft)', warning: 'var(--warning-soft)' };
+            const t  = document.createElement('div');
+            t.style.cssText = `position:fixed;bottom:24px;right:24px;z-index:9999;padding:14px 20px;border-radius:14px;background:${bg[type]};border:1px solid ${c[type]}40;color:${c[type]};font-weight:800;font-size:.86rem;font-family:'Nunito',sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.12);max-width:320px;`;
+            t.textContent = msg;
+            document.body.appendChild(t);
+            setTimeout(() => t.remove(), 3000);
+        }
+
+
+                function renderCustomers() {
+            const q    = (document.getElementById('custSearch')?.value || '').toLowerCase();
+            const data = customers.filter(c =>
+                !q || (c.name + c.email).toLowerCase().includes(q));
+
+            document.getElementById('customersTBody').innerHTML = data.length
+                ? data.map(c => `
+                    <tr>
+                        <td>
+                            <div style="display:flex;align-items:center;gap:8px;">
+                                <div style="width:34px;height:34px;border-radius:50%;
+                                            background:var(--brand-xlight);
+                                            display:grid;place-items:center;
+                                            font-weight:900;color:var(--brand-dark);
+                                            font-size:.88rem;flex-shrink:0;">
+                                    ${(c.name || '?')[0].toUpperCase()}
+                                </div>
+                                <strong>${c.name}</strong>
+                            </div>
+                        </td>
+                        <td style="color:var(--text-muted);font-size:.82rem;">${c.email}</td>
+                        <td style="font-size:.82rem;">${c.phone || '—'}</td>
+                        <td><span class="badge badge-info">${c.orders} orders</span></td>
+                        <td><strong style="color:var(--success);">
+                            ${Number(c.spent).toFixed(3)} JD
+                        </strong></td>
+                        <td style="font-size:.78rem;color:var(--text-muted);">${c.last}</td>
+                    </tr>`).join('')
+                : `<tr><td colspan="6"
+                           style="text-align:center;padding:28px;color:var(--text-muted);">
+                       No customers yet.
+                   </td></tr>`;
+        }
+        initPage();
+
+    </script>
+}

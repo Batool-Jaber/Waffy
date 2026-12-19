@@ -1,0 +1,250 @@
+﻿@{
+    ViewData["Title"] = "Clinic Dashboard";
+    Layout = null;
+
+    var sessionUserName = Context.Session.GetString("UserName") ?? "Clinic Manager";
+    var sessionClinicName = Context.Session.GetString("ClinicName") ?? "Clinic";
+    var userInitials = sessionUserName.Length > 0
+                                ? sessionUserName[0].ToString().ToUpper() : "C";
+}
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Waffy — Clinic Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/AdminClinic&Doctor.css">
+    <link rel="stylesheet" href="~/css/AdminClinic-sidebar.css">
+</head>
+<body class="admin-shell">
+
+    <div class="wa-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+    <div class="wa-shell" id="waShell">
+
+        <!-- ── Sidebar ── -->
+        <aside class="wa-sb" id="sidebar">
+            <div class="sb-logo">
+                <div class="sb-mark">
+                    <img src="~/Images/logoW.png" alt="Waffy" class="sb-logo-img">
+                </div>
+                <div class="sb-wordmark">
+                    <div class="sb-wm-name">Waffy</div>
+                    <div class="sb-wm-tag">Clinic Admin</div>
+                </div>
+            </div>
+            <nav class="sb-nav">
+                <div class="sb-group sb-group-flat">
+                    <a class="sb-row active" asp-controller="ClinicAdmin" asp-action="Dashboard">
+                        <span class="sb-icon">📊</span><span class="sb-lbl">Dashboard</span>
+                    </a>
+                </div>
+                <div class="sb-hr"></div>
+                <div class="sb-group">
+                    <div class="sb-grp-hd">Daily Management</div>
+                    <a class="sb-row" asp-controller="ClinicAdmin" asp-action="Appointments">
+                        <span class="sb-icon">📅</span><span class="sb-lbl">Appointments</span>
+                    </a>
+                    <a class="sb-row" asp-controller="ClinicAdmin" asp-action="Patients">
+                        <span class="sb-icon">🐾</span><span class="sb-lbl">Patients</span>
+                    </a>
+                    <a class="sb-row" asp-controller="ClinicAdmin" asp-action="Medical_Records">
+                        <span class="sb-icon">📄</span><span class="sb-lbl">Medical Records</span>
+                    </a>
+                </div>
+                <div class="sb-hr"></div>
+                <div class="sb-group">
+                    <div class="sb-grp-hd">Clinic Management</div>
+                    <a class="sb-row" asp-controller="ClinicAdmin" asp-action="Doctors">
+                        <span class="sb-icon">👨‍⚕️</span><span class="sb-lbl">Doctors</span>
+                    </a>
+                    <a class="sb-row" asp-controller="ClinicAdmin" asp-action="Basic_Information">
+                        <span class="sb-icon">🏥</span><span class="sb-lbl">Clinic Settings</span>
+                    </a>
+                    <a class="sb-row" asp-controller="ClinicAdmin" asp-action="Revenue">
+                        <span class="sb-icon">💰</span><span class="sb-lbl">Revenue &amp; Payments</span>
+                    </a>
+                </div>
+                <div class="sb-hr"></div>
+                <div class="sb-group sb-group-flat">
+                    <a class="sb-row" asp-controller="ClinicAdmin" asp-action="Adoption">
+                        <span class="sb-icon">🐕</span><span class="sb-lbl">Adoption</span>
+                    </a>
+                </div>
+                <div class="sb-hr"></div>
+                <div class="sb-group">
+                    <div class="sb-grp-hd">Analytics</div>
+                    <a class="sb-row" asp-controller="ClinicAdmin" asp-action="Reviews">
+                        <span class="sb-icon">⭐</span><span class="sb-lbl">Reviews</span>
+                    </a>
+                    <a class="sb-row " href="@Url.Action("Complaints", "ClinicAdmin")">
+                        <span class="sb-icon">🚨</span><span class="sb-lbl">Complaints</span>
+                       
+                    </a>
+                    <a class="sb-row" asp-controller="ClinicAdmin" asp-action="Reports">
+                        <span class="sb-icon">📈</span><span class="sb-lbl">Reports</span>
+                    </a>
+                </div>
+                <div class="sb-hr"></div>
+                <div class="sb-group sb-group-flat">
+                    <a class="sb-row" asp-controller="ClinicAdmin" asp-action="Personal_nformation">
+                        <span class="sb-icon">⚙️</span><span class="sb-lbl">My Settings</span>
+                    </a>
+                </div>
+            </nav>
+            <div class="sb-foot">
+                <div class="sb-user-row">
+                    <div class="sb-av">@userInitials</div>
+                    <div class="sb-user-info">
+                        <div class="sb-user-name">@sessionUserName</div>
+                        <div class="sb-user-role">Clinic Manager 👑</div>
+                    </div>
+                </div>
+                <a asp-controller="ClinicAdmin" asp-action="Logout" class="sb-logout">
+                    <span class="sb-icon">↩</span>
+                    <span class="sb-logout-lbl">Sign Out</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- ── Topnav ── -->
+        <header class="wa-tn">
+            <button class="tn-toggle" type="button" onclick="toggleSidebar()">☰</button>
+            <div class="tn-bread"><span>Main</span><span>/</span><b>Dashboard</b></div>
+            <div class="tn-center">
+                <div class="tn-center-main">Clinic Dashboard</div>
+                <div class="tn-center-sub">@sessionClinicName</div>
+            </div>
+            <div class="tn-spacer"></div>
+            <div class="tn-right">
+                <div class="tn-identity">🏥 @sessionClinicName</div>
+                <button class="tn-btn notif-btn" type="button">🔔</button>
+                <div class="tn-sep"></div>
+                <div class="tn-profile">
+                    <div class="tn-av">@userInitials</div>
+                    <div>
+                        <div class="tn-pname">@sessionUserName</div>
+                        <div class="tn-prole">Clinic Manager 👑</div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- ── Main ── -->
+        <main class="wa-main">
+            <section class="page-hero">
+                <div>
+                    <h1>Clinic Dashboard</h1>
+                    <p>Monitor clinic activity, appointments, revenue, and doctor performance.</p>
+                </div>
+            </section>
+
+            <div class="page-body">
+                <div class="today-bar">
+                    <div>
+                        <div style="font-size:1rem;font-weight:800">
+                            ☀️ Welcome, @sessionUserName!
+                        </div>
+                        <div style="font-size:.85rem;opacity:.8">
+                            @DateTime.Now.ToString("dddd, dd MMMM yyyy")
+                        </div>
+                    </div>
+                    <div class="today-stats">
+                        <div class="today-stat">
+                            <div class="today-stat-val">—</div>
+                            <div class="today-stat-label">Today's appointments</div>
+                        </div>
+                        <div class="today-stat">
+                            <div class="today-stat-val">—</div>
+                            <div class="today-stat-label">Active doctors</div>
+                        </div>
+                    </div>
+                    <a asp-controller="ClinicAdmin" asp-action="Appointments" class="today-action">
+                        View today's schedule →
+                    </a>
+                </div>
+
+                <!-- Power BI placeholder -->
+                <div class="chart-card" style="padding:2rem;text-align:center;color:var(--muted);">
+                    <div style="font-size:2.5rem;margin-bottom:1rem">📊</div>
+                    <div style="font-family:'Fredoka',sans-serif;font-size:1.2rem;
+                                font-weight:700;color:var(--olive-dark);margin-bottom:.5rem">
+                        Analytics Dashboard
+                    </div>
+                    <div style="font-size:.88rem">
+                        Power BI integration coming soon
+                    </div>
+                </div>
+
+                <!-- Quick navigation cards -->
+                <div class="kpi-grid kpi-4" style="margin-top:1rem">
+                    <a asp-controller="ClinicAdmin" asp-action="Appointments"
+                       class="kpi-card green" style="text-decoration:none;display:block;cursor:pointer">
+                        <div class="kpi-top">
+                            <div class="kpi-icon green">📅</div>
+                        </div>
+                        <div class="kpi-label">Appointments</div>
+                    </a>
+                    <a asp-controller="ClinicAdmin" asp-action="Doctors"
+                       class="kpi-card blue" style="text-decoration:none;display:block;cursor:pointer">
+                        <div class="kpi-top">
+                            <div class="kpi-icon blue">👨‍⚕️</div>
+                        </div>
+                        <div class="kpi-label">Doctors</div>
+                    </a>
+                    <a asp-controller="ClinicAdmin" asp-action="Basic_Information"
+                       class="kpi-card orange" style="text-decoration:none;display:block;cursor:pointer">
+                        <div class="kpi-top">
+                            <div class="kpi-icon orange">🏥</div>
+                        </div>
+                        <div class="kpi-label">Clinic Settings</div>
+                    </a>
+                    <a asp-controller="ClinicAdmin" asp-action="Reviews"
+                       class="kpi-card green" style="text-decoration:none;display:block;cursor:pointer">
+                        <div class="kpi-top">
+                            <div class="kpi-icon green">⭐</div>
+                        </div>
+                        <div class="kpi-label">Reviews</div>
+                    </a>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <script>
+        function toggleSidebar() {
+            const sidebar = document.getElementById("sidebar");
+            const overlay = document.getElementById("sidebarOverlay");
+            const shell   = document.getElementById("waShell");
+            if (window.innerWidth <= 992) {
+                sidebar?.classList.toggle("mob-open");
+                overlay?.classList.toggle("show");
+                document.body.classList.toggle("sidebar-open");
+            } else {
+                shell?.classList.toggle("mini");
+            }
+        }
+
+        function closeSidebar() {
+            document.getElementById("sidebar")?.classList.remove("mob-open");
+            document.getElementById("sidebarOverlay")?.classList.remove("show");
+            document.body.classList.remove("sidebar-open");
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            document.querySelectorAll(".wa-sb .sb-row").forEach(item => {
+                item.addEventListener("click", () => {
+                    if (window.innerWidth <= 992) closeSidebar();
+                });
+            });
+            window.addEventListener("resize", () => {
+                if (window.innerWidth > 992) closeSidebar();
+            });
+        });
+    </script>
+
+</body>
+</html>

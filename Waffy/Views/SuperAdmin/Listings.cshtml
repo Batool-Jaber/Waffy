@@ -1,0 +1,309 @@
+﻿@model Waffy.Models.ViewModels.SuperAdminAdoptionViewModel
+@{
+    Layout = "~/Views/SuperAdmin/_SuperAdminLayout.cshtml";
+    ViewData["Title"] = "Waffy — Super Admin | Adoption Listings";
+    ViewData["ActiveSection"] = "adoption";
+    ViewData["ActivePage"] = "listings";
+    ViewData["PageTitle"] = "Adoption Listings";
+    ViewData["BreadcrumbParent"] = "Adoption";
+    ViewData["BreadcrumbCurrent"] = "Listings";
+    var statusOptions = new[] { "All", "Pending", "Approved", "Closed", "Rejected" };
+    var sourceOptions = new[] { "All", "User", "Clinic", "Store" };
+}
+
+<main class="wa-main" id="waMain">
+
+    @if (ViewBag.Success != null)
+    {
+        <div style="margin:16px 24px 0;background:var(--success-soft);border:1px solid rgba(46,125,50,.2);
+                                color:#2e7d32;padding:12px 16px;border-radius:var(--r);font-weight:800;font-size:.86rem;">
+            @ViewBag.Success
+        </div>
+    }
+    @if (ViewBag.Error != null)
+    {
+        <div style="margin:16px 24px 0;background:var(--danger-soft);border:1px solid rgba(217,83,79,.2);
+                                color:var(--danger);padding:12px 16px;border-radius:var(--r);font-weight:800;font-size:.86rem;">
+            @ViewBag.Error
+        </div>
+    }
+
+    <section class="page-hero">
+        <div>
+            <h1>🐾 Adoption Listings</h1>
+            <p>@Model.TotalCount total posts — @Model.PendingCount pending your approval</p>
+        </div>
+    </section>
+
+    <div class="page-body">
+
+        <!-- ── KPI Cards ── -->
+        <div class="kpi-grid kpi-grid-5" style="margin-bottom:20px;">
+            <div class="kpi-card c1">
+                <div class="kpi-ico green">📋</div>
+                <div class="kpi-val">@Model.TotalCount</div>
+                <div class="kpi-label">Total Posts</div>
+                <div class="kpi-chip chip-green">All time</div>
+            </div>
+            <div class="kpi-card c3">
+                <div class="kpi-ico yellow">⏳</div>
+                <div class="kpi-val">@Model.PendingCount</div>
+                <div class="kpi-label">Pending</div>
+                <div class="kpi-chip chip-yellow">Needs review</div>
+            </div>
+            <div class="kpi-card c1">
+                <div class="kpi-ico green">✅</div>
+                <div class="kpi-val">@Model.ApprovedCount</div>
+                <div class="kpi-label">Approved</div>
+                <div class="kpi-chip chip-green">Live now</div>
+            </div>
+            <div class="kpi-card c2">
+                <div class="kpi-ico blue">🔒</div>
+                <div class="kpi-val">@Model.ClosedCount</div>
+                <div class="kpi-label">Closed</div>
+                <div class="kpi-chip chip-blue">Completed</div>
+            </div>
+            <div class="kpi-card c4">
+                <div class="kpi-ico red">❌</div>
+                <div class="kpi-val">@Model.RejectedCount</div>
+                <div class="kpi-label">Rejected</div>
+                <div class="kpi-chip chip-red">By admin</div>
+            </div>
+        </div>
+
+        <!-- ── Filter Form ── -->
+        <form method="get" asp-action="Listings" asp-controller="SuperAdmin"
+              class="toolbar" style="margin-bottom:14px;">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;width:100%;">
+                <span style="font-weight:800;font-size:.82rem;color:var(--text-muted);white-space:nowrap;">
+                    Filter by:
+                </span>
+                <select name="statusFilter" class="sel-wrap"
+                        style="height:44px;min-width:160px;border:1.5px solid var(--border);
+                                   border-radius:12px;background:#fff;padding:0 12px;
+                                   font-weight:700;font-size:.86rem;">
+                    @foreach (var s in statusOptions)
+                    {
+                        if (s == Model.StatusFilter)
+                        {
+                            <option value="@s" selected>@s</option>
+                        }
+                        else
+                        {
+                            <option value="@s">@s</option>
+                        }
+                    }
+                </select>
+                <select name="sourceFilter" class="sel-wrap"
+                        style="height:44px;min-width:160px;border:1.5px solid var(--border);
+                                   border-radius:12px;background:#fff;padding:0 12px;
+                                   font-weight:700;font-size:.86rem;">
+                    @foreach (var s in sourceOptions)
+                    {
+                        if (s == Model.SourceFilter)
+                        {
+                            <option value="@s" selected>@(s == "All" ? "All Sources" : s)</option>
+                        }
+                        else
+                        {
+                            <option value="@s">@(s == "All" ? "All Sources" : s)</option>
+                        }
+                    }
+                </select>
+                <button type="submit" class="btn btn-primary btn-sm">Apply</button>
+                <a href="@Url.Action("Listings", "SuperAdmin")" class="btn btn-outline btn-sm">Reset</a>
+            </div>
+        </form>
+
+        <!-- ── Table ── -->
+        <div class="table-card">
+            <div class="table-head-bar">
+                <div class="table-head-title">
+                    @if (Model.StatusFilter != "All" || Model.SourceFilter != "All")
+                    {
+                        <span>Filtered Results</span>
+                    }
+                    else
+                    {
+                        <span>All Adoption Posts</span>
+                    }
+                </div>
+                <span class="table-count">@Model.Posts.Count() posts</span>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Pet</th>
+                            <th>Type</th>
+                            <th>Source</th>
+                            <th>Owner</th>
+                            <th>City</th>
+                            <th>Post Status</th>
+                            <th>Adoption</th>
+                            <th>❤ Likes</th>
+                            <th>🚩</th>
+                            <th>Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (!Model.Posts.Any())
+                        {
+                            <tr>
+                                <td colspan="11" style="text-align:center;padding:32px;
+                                            color:var(--text-muted);font-weight:700;">
+                                    No posts found for the selected filters.
+                                </td>
+                            </tr>
+                        }
+                        @foreach (var post in Model.Posts)
+                        {
+                            var rowBg = post.FlagCount > 0 ? "background:#fffcf3;" : "";
+                            <tr style="@rowBg">
+                                <td>
+                                    <div style="display:flex;align-items:center;gap:9px;">
+                                        @{
+                                            var postImgs = (ViewBag.PostImages as Dictionary<int, List<string>>)
+                                            ?.GetValueOrDefault(post.IdPost) ?? new List<string>();
+                                        }
+                                        @if (!postImgs.Any())
+                                        {
+                                            <div style="width:36px;height:36px;border-radius:10px;flex-shrink:0;
+                                background:var(--brand-xlight);display:grid;
+                                place-items:center;font-size:1rem;
+                                border:1px solid var(--brand-light);">
+                                                @(post.AnimalType?.ToLower() == "cat" ? "🐈" :
+                                                                                        post.AnimalType?.ToLower() == "dog" ? "🐕" :
+                                                                                        post.AnimalType?.ToLower() == "bird" ? "🐦" :
+                                                                                        post.AnimalType?.ToLower() == "rabbit" ? "🐇" : "🐾")
+                                    </div>
+                                                                        }
+                                        else
+                                        {
+                                            <div style="display:flex;gap:3px;align-items:center;flex-shrink:0;">
+                                                @foreach (var img in postImgs.Take(3))
+                                                {
+                                                    <img src="@img"
+                                                         style="width:32px;height:32px;border-radius:6px;
+                                            object-fit:cover;border:1px solid var(--border);" />
+                                                }
+                                                @if (postImgs.Count > 3)
+                                                {
+                                                    <span style="font-size:.7rem;font-weight:900;
+                                             color:var(--text-muted);">
+                                                        +@(postImgs.Count - 3)
+                                                    </span>
+                                                }
+                                            </div>
+                                        }
+                                        <div>
+                                            <div class="cell-title">@post.PetName</div>
+                                            <div class="cell-sub">#@post.IdPost</div>
+                                        </div>
+                                    </div>
+                                </td>
+                            <td style="font-size:.82rem;">@post.AnimalType</td>
+                            <td>
+                                @{
+                                        var srcClass = post.PostedByType == "User" ? "badge-info" :
+                                        post.PostedByType == "Clinic" ? "badge-success" :
+                                        "badge-purple";
+                                    }
+                                    <span class="badge @srcClass">@post.PostedByType</span>
+                                </td>
+                                <td style="font-size:.82rem;color:var(--text-muted);">@post.OwnerName</td>
+                                <td style="font-size:.82rem;">@post.City</td>
+                                <td>
+                                    @{
+                                        var stClass = post.Status == "Approved" ? "badge-success" :
+                                        post.Status == "Pending" ? "badge-warning" :
+                                        post.Status == "Rejected" ? "badge-danger" :
+                                        "badge-muted";
+                                    }
+                                    <span class="badge @stClass">@post.Status</span>
+                                </td>
+                                <td>
+                                    @{
+                                        var adClass = post.AdoptionStatus == "Available" ? "badge-info" :
+                                        post.AdoptionStatus == "Reserved" ? "badge-orange" :
+                                        "badge-muted";
+                                    }
+                                    <span class="badge @adClass">@post.AdoptionStatus</span>
+                                </td>
+                                <td style="font-size:.84rem;font-weight:800;">❤ @post.Likes</td>
+                                <td>
+                                    @if (post.FlagCount > 0)
+                                    {
+                                        <span style="background:var(--danger-soft);color:var(--danger);
+                                                              font-size:.72rem;font-weight:900;padding:3px 8px;
+                                                              border-radius:999px;">
+                                            🚩 @post.FlagCount
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span style="color:var(--text-muted);font-size:.8rem;">—</span>
+                                    }
+                                </td>
+                                <td style="font-size:.78rem;color:var(--text-muted);">
+                                    @post.CreatedAt.ToString("MMM dd, yyyy")
+                                </td>
+                                <td>
+                                    <div class="action-group">
+                                        @if (post.Status == "Pending")
+                                        {
+                                            <form method="post" asp-action="ApproveListing"
+                                                  asp-controller="SuperAdmin" style="display:inline"
+                                                  onsubmit="return confirm('Approve and publish this post?')">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="id" value="@post.IdPost" />
+                                                <input type="hidden" name="statusFilter" value="@Model.StatusFilter" />
+                                                <input type="hidden" name="sourceFilter" value="@Model.SourceFilter" />
+                                                <button type="submit" class="btn btn-success btn-xs">✓ Approve</button>
+                                            </form>
+                                            <form method="post" asp-action="RejectListing"
+                                                  asp-controller="SuperAdmin" style="display:inline"
+                                                  onsubmit="return confirm('Reject this post?')">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="id" value="@post.IdPost" />
+                                                <input type="hidden" name="statusFilter" value="@Model.StatusFilter" />
+                                                <input type="hidden" name="sourceFilter" value="@Model.SourceFilter" />
+                                                <button type="submit" class="btn btn-danger btn-xs">✕ Reject</button>
+                                            </form>
+                                        }
+                                        @if (post.Status == "Approved")
+                                        {
+                                            <form method="post" asp-action="CloseListing"
+                                                  asp-controller="SuperAdmin" style="display:inline"
+                                                  onsubmit="return confirm('Close this post?')">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="id" value="@post.IdPost" />
+                                                <input type="hidden" name="statusFilter" value="@Model.StatusFilter" />
+                                                <input type="hidden" name="sourceFilter" value="@Model.SourceFilter" />
+                                                <button type="submit" class="btn btn-outline btn-xs">🔒 Close</button>
+                                            </form>
+                                        }
+                                        @if (post.FlagCount > 0)
+                                        {
+                                            <a asp-action="Flagged" asp-controller="SuperAdmin"
+                                               class="btn btn-warning btn-xs">🚩 Flags</a>
+                                        }
+                                        @if (post.Status == "Closed" || post.Status == "Rejected")
+                                        {
+                                            <span style="color:var(--text-muted);font-size:.8rem;">—</span>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+</main>
+
+</div>
+

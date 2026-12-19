@@ -1,0 +1,1458 @@
+﻿@model Waffy.Models.ViewModels.UserDetailViewModel
+@{
+    Layout = "~/Views/SuperAdmin/_SuperAdminLayout.cshtml";
+    ViewData["Title"] = $"Waffy — Admin | {Model.User.FullName}";
+    ViewData["ActiveSection"] = "users";
+    ViewData["ActivePage"] = "users";
+    ViewData["PageTitle"] = "User Details";
+    ViewData["BreadcrumbParent"] = "Management";
+    ViewData["BreadcrumbCurrent"] = "Users";
+    var u = Model.User;
+    var fSearch = Model.ReturnSearch ?? "";
+    var fStatus = Model.ReturnStatus ?? "";
+    var fRole = Model.ReturnRole ?? "";
+    var fPage = Model.ReturnPage;
+}
+
+@section PageStyles {
+    <style>
+        @@keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px)
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0)
+            }
+        }
+
+        .detail-hero {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: var(--r-lg);
+            box-shadow: var(--shadow);
+            padding: 22px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: flex-start;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .dh-avatar {
+            width: 84px;
+            height: 84px;
+            border-radius: 22px;
+            font-size: 2.2rem;
+            background: var(--brand-mid);
+            color: #fff;
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+            .dh-avatar img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+            }
+
+        .dh-online {
+            position: absolute;
+            bottom: -4px;
+            right: -4px;
+            width: 17px;
+            height: 17px;
+            border-radius: 50%;
+            border: 3px solid #fff;
+            background: var(--success);
+        }
+
+        .dh-info {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .dh-name {
+            font-family: 'Fredoka',sans-serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--brand-dark);
+        }
+
+        .dh-meta {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+            margin-top: 8px;
+            font-size: .83rem;
+            color: var(--text-muted);
+            font-weight: 700;
+        }
+
+        .dh-tags {
+            display: flex;
+            gap: 7px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+
+        .dh-tag {
+            padding: 5px 12px;
+            border-radius: var(--pill);
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            font-size: .76rem;
+            font-weight: 800;
+            color: var(--brand-dark);
+        }
+
+        .trust-box {
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: var(--r);
+            padding: 16px 22px;
+            text-align: center;
+            min-width: 130px;
+            box-shadow: var(--shadow);
+            flex-shrink: 0;
+        }
+
+        .trust-val {
+            font-family: 'Fredoka',sans-serif;
+            font-size: 2rem;
+            font-weight: 700;
+        }
+
+        .trust-label {
+            font-size: .75rem;
+            color: var(--text-muted);
+            font-weight: 800;
+            margin-top: 4px;
+        }
+
+        .alert-box {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            background: #FFF9EE;
+            border: 1.5px solid #E8D9A0;
+            border-radius: var(--r);
+            padding: 14px 18px;
+            margin-bottom: 14px;
+            box-shadow: var(--shadow);
+        }
+
+            .alert-box.show {
+                display: flex;
+                animation: fadeUp .22s ease;
+            }
+
+        .quick-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: var(--r);
+            padding: 14px 16px;
+            margin-bottom: 14px;
+            box-shadow: var(--shadow);
+        }
+
+        .mini-stats {
+            display: grid;
+            grid-template-columns: repeat(6,1fr);
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .mini-stat {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: var(--r);
+            padding: 14px;
+            text-align: center;
+            box-shadow: var(--shadow);
+            transition: .18s;
+        }
+
+            .mini-stat:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 8px 22px rgba(78,58,39,.1);
+            }
+
+        .mini-val {
+            font-family: 'Fredoka',sans-serif;
+            font-size: 1.45rem;
+            color: var(--brand-dark);
+            font-weight: 700;
+        }
+
+        .mini-label {
+            font-size: .73rem;
+            color: var(--text-muted);
+            font-weight: 800;
+            margin-top: 5px;
+        }
+
+        .tabs-row {
+            display: flex;
+            gap: 5px;
+            overflow-x: auto;
+            scrollbar-width: none;
+            margin-bottom: 14px;
+            padding-bottom: 2px;
+        }
+
+            .tabs-row::-webkit-scrollbar {
+                display: none;
+            }
+
+        .inner-card {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: var(--r-lg);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            margin-bottom: 14px;
+        }
+
+        .inner-card-head {
+            padding: 13px 18px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .inner-card-title {
+            font-family: 'Fredoka',sans-serif;
+            font-size: .97rem;
+            font-weight: 700;
+            color: var(--brand-dark);
+        }
+
+        .inner-card-body {
+            padding: 16px 18px;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        .info-list {
+            display: grid;
+        }
+
+        .info-line {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(221,209,191,.55);
+            font-size: .84rem;
+        }
+
+            .info-line:last-child {
+                border-bottom: none;
+            }
+
+        .info-key {
+            color: var(--text-muted);
+            font-weight: 700;
+        }
+
+        .info-val {
+            font-weight: 900;
+            color: var(--brand-dark);
+            text-align: right;
+        }
+
+        .tl-wrap {
+            position: relative;
+            padding-left: 20px;
+        }
+
+            .tl-wrap::before {
+                content: "";
+                position: absolute;
+                left: 7px;
+                top: 0;
+                bottom: 0;
+                width: 2px;
+                background: var(--border);
+            }
+
+        .tl-row {
+            position: relative;
+            padding: 10px 0 10px 12px;
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+        }
+
+        .tl-dot {
+            position: absolute;
+            left: -5px;
+            top: 18px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            border: 2px solid #fff;
+            flex-shrink: 0;
+        }
+
+        .compose-field {
+            display: grid;
+            gap: 6px;
+            margin-bottom: 12px;
+        }
+
+        .compose-label {
+            font-size: .8rem;
+            font-weight: 900;
+            color: var(--brand-dark);
+        }
+
+        .compose-input, .compose-select, .compose-textarea {
+            width: 100%;
+            border: 1.5px solid var(--border);
+            border-radius: 12px;
+            background: #FAFAF8;
+            color: var(--text);
+            font-size: .86rem;
+            font-weight: 700;
+            font-family: 'Nunito',sans-serif;
+            outline: none;
+            transition: .18s;
+        }
+
+        .compose-input {
+            height: 44px;
+            padding: 0 14px;
+        }
+
+        .compose-select {
+            height: 44px;
+            padding: 0 14px;
+            cursor: pointer;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        .compose-textarea {
+            padding: 12px 14px;
+            min-height: 120px;
+            resize: vertical;
+        }
+
+            .compose-input:focus, .compose-select:focus, .compose-textarea:focus {
+                border-color: var(--brand);
+                box-shadow: 0 0 0 3px rgba(151,173,77,.12);
+            }
+
+        .flash-toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 9999;
+            padding: 14px 20px;
+            border-radius: 14px;
+            font-weight: 800;
+            font-size: .86rem;
+            font-family: 'Nunito',sans-serif;
+            box-shadow: 0 8px 24px rgba(0,0,0,.12);
+            animation: fadeUp .25s ease;
+            max-width: 320px;
+        }
+
+        .flash-success {
+            background: var(--success-soft);
+            border: 1px solid rgba(76,175,80,.3);
+            color: var(--success);
+        }
+
+        .flash-danger {
+            background: var(--danger-soft);
+            border: 1px solid rgba(244,67,54,.3);
+            color: var(--danger);
+        }
+
+        @@media(max-width:900px) {
+            .mini-stats {
+                grid-template-columns: repeat(3,1fr);
+            }
+
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @@media(max-width:600px) {
+            .mini-stats {
+                grid-template-columns: repeat(2,1fr);
+            }
+
+            .detail-hero {
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+            }
+
+            .dh-meta, .dh-tags {
+                justify-content: center;
+            }
+        }
+    </style>
+}
+
+<main class="wa-main" id="waMain">
+
+    @if (ViewBag.Success != null)
+    {
+        <div class="flash-toast flash-success" id="flashMsg">@ViewBag.Success</div>
+    }
+    @if (ViewBag.Error != null)
+    {
+        <div class="flash-toast flash-danger" id="flashMsg">@ViewBag.Error</div>
+    }
+
+    <section class="page-hero">
+        <div>
+            <h1>User 360° Profile</h1>
+            <p>@u.FullName — @u.RoleName · Full view of account, activity, and moderation.</p>
+        </div>
+        <div class="page-hero-actions">
+            <a asp-controller="SuperAdmin" asp-action="Users"
+               asp-route-search="@fSearch" asp-route-status="@fStatus"
+               asp-route-role="@fRole" asp-route-page="@fPage"
+               class="btn btn-outline btn-sm">← Back to Users</a>
+        </div>
+    </section>
+
+    <div class="page-body">
+
+        @if (u.AccountStatus == "Suspended")
+        {
+            <div class="alert-box show">
+                <div>
+                    <div style="font-weight:900;color:#9b6000;">🔒 This account is suspended.</div>
+                    <div style="font-size:.8rem;color:#8b7751;font-weight:700;margin-top:2px;">User cannot log in. You can reactivate below.</div>
+                </div>
+                <form method="post" asp-controller="SuperAdmin" asp-action="ActivateUser" onsubmit="return confirm('Activate this account?')">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="userId" value="@u.UserId" />
+                    <input type="hidden" name="returnSearch" value="@fSearch" />
+                    <input type="hidden" name="returnStatus" value="@fStatus" />
+                    <input type="hidden" name="returnRole" value="@fRole" />
+                    <input type="hidden" name="returnPage" value="@fPage" />
+                    <input type="hidden" name="from" value="details" />
+                    <button type="submit" class="btn btn-outline btn-sm">✅ Reactivate</button>
+                </form>
+            </div>
+        }
+        @if (u.AccountStatus == "Pending")
+        {
+            <div class="alert-box show">
+                <div>
+                    <div style="font-weight:900;color:#9b6000;">⏳ Account pending review.</div>
+                    <div style="font-size:.8rem;color:#8b7751;font-weight:700;margin-top:2px;">Review documents then approve or reject.</div>
+                </div>
+                <div style="display:flex;gap:8px;">
+                    <form method="post" asp-controller="SuperAdmin" asp-action="ActivateUser" onsubmit="return confirm('Approve this account?')">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="userId" value="@u.UserId" />
+                        <input type="hidden" name="returnSearch" value="@fSearch" />
+                        <input type="hidden" name="returnStatus" value="@fStatus" />
+                        <input type="hidden" name="returnRole" value="@fRole" />
+                        <input type="hidden" name="returnPage" value="@fPage" />
+                        <input type="hidden" name="from" value="details" />
+                        <button type="submit" class="btn btn-warning btn-sm">✅ Approve</button>
+                    </form>
+                    <form method="post" asp-controller="SuperAdmin" asp-action="SuspendUser" onsubmit="return confirm('Reject this account?')">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="userId" value="@u.UserId" />
+                        <input type="hidden" name="returnSearch" value="@fSearch" />
+                        <input type="hidden" name="returnStatus" value="@fStatus" />
+                        <input type="hidden" name="returnRole" value="@fRole" />
+                        <input type="hidden" name="returnPage" value="@fPage" />
+                        <input type="hidden" name="from" value="details" />
+                        <button type="submit" class="btn btn-danger btn-sm">🔒 Reject</button>
+                    </form>
+                </div>
+            </div>
+        }
+
+        <!-- Detail Hero -->
+        <div class="detail-hero">
+            <div class="dh-avatar">
+                @if (!string.IsNullOrEmpty(u.ProfileImage))
+                {
+                    <img src="~/uploads/@u.ProfileImage" alt="@u.FullName" />
+                }
+                else
+                {
+
+                    @u.AvatarInitials
+                }
+                @if (u.AccountStatus == "Active")
+                {
+                    <div class="dh-online"></div>
+                }
+            </div>
+            <div class="dh-info">
+                <div class="dh-name">@u.FullName</div>
+                <div class="dh-meta">
+                    <span>📧 @u.Email</span>
+                    <span>📞 @(u.Phone ?? "—")</span>
+                    @if (!string.IsNullOrEmpty(u.City))
+                    {
+                        <span>📍 @u.City@(!string.IsNullOrEmpty(u.Area) ? $" — {u.Area}" : "")</span>
+                    }
+                    <span>📅 Joined @u.JoinedLabel</span>
+                    <span class="badge @u.StatusBadgeClass">@u.StatusIcon @u.AccountStatus</span>
+                </div>
+                <div class="dh-tags">
+                    <span class="dh-tag">@u.RoleIcon @u.RoleName</span>
+                    @if (!string.IsNullOrEmpty(u.Gender))
+                    {
+                        <span class="dh-tag">@u.Gender</span>
+                    }
+                    @if (!string.IsNullOrEmpty(u.Bio))
+                    {
+                        <span class="dh-tag" style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="@u.Bio">@u.Bio</span>
+                    }
+                </div>
+            </div>
+            <div class="trust-box">
+                <div class="trust-val" style="font-size:1.4rem;">#@u.UserId</div>
+                <div class="trust-label">User ID</div>
+                <div style="margin-top:10px;font-size:.72rem;color:var(--text-muted);font-weight:800;">Since</div>
+                <div style="font-weight:800;font-size:.85rem;color:var(--brand-dark);">@u.JoinedLabel</div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="quick-actions">
+            @if (u.AccountStatus == "Active")
+            {
+                <form method="post" asp-controller="SuperAdmin" asp-action="SuspendUser" style="display:inline;" onsubmit="return confirm('Suspend this user?')">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="userId" value="@u.UserId" />
+                    <input type="hidden" name="returnSearch" value="@fSearch" />
+                    <input type="hidden" name="returnStatus" value="@fStatus" />
+                    <input type="hidden" name="returnRole" value="@fRole" />
+                    <input type="hidden" name="returnPage" value="@fPage" />
+                    <input type="hidden" name="from" value="details" />
+                    <button type="submit" class="btn btn-danger btn-sm">🔒 Suspend</button>
+                </form>
+            }
+            else
+            {
+                <form method="post" asp-controller="SuperAdmin" asp-action="ActivateUser" style="display:inline;" onsubmit="return confirm('Activate this user?')">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="userId" value="@u.UserId" />
+                    <input type="hidden" name="returnSearch" value="@fSearch" />
+                    <input type="hidden" name="returnStatus" value="@fStatus" />
+                    <input type="hidden" name="returnRole" value="@fRole" />
+                    <input type="hidden" name="returnPage" value="@fPage" />
+                    <input type="hidden" name="from" value="details" />
+                    <button type="submit" class="btn btn-primary btn-sm">✅ Activate</button>
+                </form>
+            }
+            <button class="btn btn-warning btn-sm" onclick="openM('warnModal')">⚠️ Warning</button>
+            <form method="post" asp-controller="SuperAdmin" asp-action="DeleteUser" style="display:inline;" onsubmit="return confirm('Delete this user permanently?\nThis cannot be undone.')">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="userId" value="@u.UserId" />
+                <input type="hidden" name="returnSearch" value="@fSearch" />
+                <input type="hidden" name="returnStatus" value="@fStatus" />
+                <input type="hidden" name="returnRole" value="@fRole" />
+                <input type="hidden" name="returnPage" value="@fPage" />
+                <button type="submit" class="btn btn-danger btn-sm">🗑️ Delete</button>
+            </form>
+            <a asp-controller="SuperAdmin" asp-action="GiveRewardModal" asp-route-userId="@u.UserId"
+               class="btn btn-outline btn-sm"
+               style="background:var(--warning-soft);border-color:rgba(226,163,58,.4);color:#9b6000;">
+                🎁 Give Reward
+            </a>
+        </div>
+
+        <!-- Mini Stats -->
+        <div class="mini-stats">
+            <div class="mini-stat"><div class="mini-val">@Model.PetsCount</div><div class="mini-label">🐾 Pets</div></div>
+            <div class="mini-stat"><div class="mini-val">@Model.AppointmentsCount</div><div class="mini-label">📅 Appointments</div></div>
+<div class="mini-stat"><div class="mini-val">@Model.OrdersCount</div><div class="mini-label">🛍️ Orders</div></div>
+            <div class="mini-stat"><div class="mini-val">@Model.LostReportsCount</div><div class="mini-label">🔍 Lost Reports</div></div>
+            <div class="mini-stat"><div class="mini-val">@Model.CouponsCount</div><div class="mini-label">🎟️ Rewards</div></div>
+            <div class="mini-stat"><div class="mini-val">@Model.AdoptionCount</div><div class="mini-label">🏠 Adoptions</div></div>
+        </div>
+
+        <!-- Tabs Row -->
+        <div class="tabs-row">
+            <button class="tab-btn active" onclick="showTab('info',this)">👤 Info</button>
+            <button class="tab-btn" onclick="showTab('pets',this)">🐾 Pets</button>
+            <button class="tab-btn" onclick="showTab('lost',this)">🔍 Lost</button>
+            <button class="tab-btn" onclick="showTab('adoption',this)">🏠 Adoption</button>
+            <button class="tab-btn" onclick="showTab('rewards',this)">🎟️ Rewards</button>
+            <button class="tab-btn" onclick="showTab('orders',this)">🛍️ Orders</button>
+            <button class="tab-btn" onclick="showTab('appointments',this)">📅 Appointments</button>
+            <button class="tab-btn" onclick="showTab('timeline',this)">⏱️ Timeline</button>
+            <button class="tab-btn" onclick="showTab('complaints',this)">🚨 Complaints</button>
+            
+            <button class="tab-btn" onclick="showTab('contact',this)">✉️ Contact</button>
+        </div>
+
+        <!-- TAB: INFO -->
+        <div class="tab-pane active" id="tab-info">
+            <div class="grid-2">
+                <div class="inner-card">
+                    <div class="inner-card-head">
+                        <div class="inner-card-title">👤 Account Information</div>
+                        <span class="badge @u.StatusBadgeClass">@u.StatusIcon @u.AccountStatus</span>
+                    </div>
+                    <div class="inner-card-body">
+                        <div class="info-list">
+                            <div class="info-line"><span class="info-key">User ID</span><span class="info-val">#@u.UserId</span></div>
+                            <div class="info-line"><span class="info-key">Full Name</span><span class="info-val">@u.FullName</span></div>
+                            <div class="info-line"><span class="info-key">Email</span><span class="info-val">@u.Email</span></div>
+                            <div class="info-line"><span class="info-key">Phone</span><span class="info-val">@(u.Phone ?? "—")</span></div>
+                            <div class="info-line"><span class="info-key">Gender</span><span class="info-val">@(u.Gender ?? "—")</span></div>
+                            <div class="info-line"><span class="info-key">Role</span><span class="info-val"><span class="badge @u.RoleBadgeClass">@u.RoleIcon @u.RoleName</span></span></div>
+                            <div class="info-line"><span class="info-key">Status</span><span class="info-val"><span class="badge @u.StatusBadgeClass">@u.StatusIcon @u.AccountStatus</span></span></div>
+                            <div class="info-line"><span class="info-key">Joined</span><span class="info-val">@(u.CreatedAt?.ToString("dd MMM yyyy") ?? "—")</span></div>
+                            <div class="info-line"><span class="info-key">Last Active</span><span class="info-val">@u.LastActiveLabel</span></div>
+                            <div class="info-line">
+                                <span class="info-key">Warnings</span>
+                                <span class="info-val">
+                                    @if (u.WarningCount == 0)
+                                    {
+                                        <span style="color:var(--success);font-weight:900;">✅ None</span>
+                                    }
+                                    else
+                                    {
+
+                                        <span style="color:var(--danger);font-weight:900;">⚠️ @u.WarningCount warning@(u.WarningCount > 1 ? "s" : "")</span>
+                                    }
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="inner-card">
+                    <div class="inner-card-head"><div class="inner-card-title">📍 Location &amp; Bio</div></div>
+                    <div class="inner-card-body">
+                        <div class="info-list">
+                            <div class="info-line"><span class="info-key">City</span><span class="info-val">@(u.City ?? "—")</span></div>
+                            <div class="info-line"><span class="info-key">Area</span><span class="info-val">@(u.Area ?? "—")</span></div>
+                            <div class="info-line"><span class="info-key">Bio</span><span class="info-val" style="max-width:200px;white-space:normal;">@(string.IsNullOrEmpty(u.Bio) ? "—" : u.Bio)</span></div>
+                            <div class="info-line">
+                                <span class="info-key">Profile Image</span>
+                                <span class="info-val">
+                                    @if (!string.IsNullOrEmpty(u.ProfileImage))
+                                    {
+                                        <span style="color:var(--success);">✅ Uploaded</span>
+                                    }
+                                    else
+                                    {
+
+                                        <span style="color:var(--text-muted);">None</span>
+                                    }
+                                </span>
+                            </div>
+                            @if (u.AccountStatus == "Suspended" && !string.IsNullOrEmpty(u.SuspensionReason))
+                            {
+                                <div class="info-line">
+                                    <span class="info-key">Suspension Reason</span>
+                                    <span class="info-val" style="color:var(--danger);max-width:200px;white-space:normal;">@u.SuspensionReason</span>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB: PETS -->
+        <div class="tab-pane" id="tab-pets">
+            <div class="inner-card">
+                <div class="inner-card-head"><div class="inner-card-title">🐾 Pets (@Model.PetsCount)</div></div>
+                @if (!Model.Pets.Any())
+                {
+                    <div style="text-align:center;padding:32px;color:var(--text-muted);font-weight:700;">🐾 No pets registered yet.</div>
+                }
+                else
+                {
+                    <div class="table-wrap">
+                        <table>
+                            <thead><tr><th>Pet</th><th>Species</th><th>Breed</th><th>Gender</th><th>Age</th><th>Vaccination</th><th>Added</th></tr></thead>
+                            <tbody>
+                                @foreach (var pet in Model.Pets)
+                                {
+                                    var ageText = pet.BirthDate.HasValue ? $"{(int)((DateTime.Today - pet.BirthDate.Value).TotalDays / 30)} mo" : "—";
+                                    var vaccBadge = pet.VaccinationStatus switch
+                                    {
+                                        "UpToDate" => ("badge-success", "✅ Up to date"),
+                                        "Partial" => ("badge-warning", "⚠️ Partial"),
+                                        "None" => ("badge-danger", "❌ None"),
+                                        _ => ("badge-muted", pet.VaccinationStatus ?? "—")
+                                    };
+                                    <tr>
+                                        <td>
+                                            <div class="user-cell">
+                                                @if (!string.IsNullOrEmpty(pet.ImageUrl))
+                                                {
+                                                    <img src="@pet.ImageUrl" style="width:36px;height:36px;border-radius:10px;object-fit:cover;border:1px solid var(--border);" alt="@pet.Name" />
+                                                }
+                                                else
+                                                {
+
+                                                    <div style="width:36px;height:36px;border-radius:10px;background:var(--surface-2);border:1px solid var(--border);display:grid;place-items:center;font-size:.9rem;">🐾</div>
+                                                }
+                                                <div>
+                                                    <div class="user-name">@pet.Name</div>
+                                                    @if (pet.IsNeutered)
+                                                    {
+                                                        <div class="user-sub">✂️ Neutered</div>
+                                                    }
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>@(pet.Species ?? "—")</td>
+                                        <td>@(pet.Breed ?? "—")</td>
+                                        <td>@(pet.Gender ?? "—")</td>
+                                        <td>@ageText</td>
+                                        <td><span class="badge @vaccBadge.Item1">@vaccBadge.Item2</span></td>
+                                        <td style="color:var(--text-muted);font-size:.8rem;">@pet.CreatedAt.ToString("dd MMM yyyy")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- TAB: LOST -->
+        <div class="tab-pane" id="tab-lost">
+            <div class="inner-card">
+                <div class="inner-card-head"><div class="inner-card-title">🔍 Lost Reports (@Model.LostReportsCount)</div></div>
+                @if (!Model.LostReports.Any())
+                {
+                    <div style="text-align:center;padding:32px;color:var(--text-muted);font-weight:700;">🔍 No lost pet reports submitted yet.</div>
+                }
+                else
+                {
+                    <div class="table-wrap">
+                        <table>
+                            <thead><tr><th>Pet</th><th>Location</th><th>Date Lost</th><th>Reward</th><th>Status</th><th>Posted</th></tr></thead>
+                            <tbody>
+                                @foreach (var r in Model.LostReports.OrderByDescending(x => x.CreatedAt))
+                                {
+                                    var statusBadge = r.Status switch
+                                    {
+                                        "Active" => ("badge-success", "🟢 Active"),
+                                        "Found" => ("badge-info", "✅ Found"),
+                                        "Expired" => ("badge-muted", "⌛ Expired"),
+                                        "Closed" => ("badge-muted", "🔒 Closed"),
+                                        "PendingPayment" => ("badge-warning", "💳 Pending"),
+                                        "Rejected" => ("badge-danger", "❌ Rejected"),
+                                        _ => ("badge-muted", r.Status)
+                                    };
+                                    <tr>
+                                        <td>
+                                            <div class="user-name">@r.PetName</div>
+                                            <div class="user-sub">
+                                                @r.AnimalType @if (!string.IsNullOrEmpty(r.Breed)) {
+                                                <text>· @r.Breed</text>
+                                            }
+                                        </div>
+                                    </td>
+                                    <td style="font-size:.82rem;">
+                                        @r.City @if (!string.IsNullOrEmpty(r.Area)) {
+                                        <text>— @r.Area</text>
+                                    }
+                                </td>
+                                <td style="color:var(--text-muted);font-size:.8rem;">@(r.DateLost?.ToString("dd MMM yyyy") ?? "—")</td>
+                                <td>
+                                    @if (r.RewardAmount > 0)
+                                    {
+                                        <span style="color:var(--success);font-weight:900;">💰 @r.RewardAmount?.ToString("F2") JD</span>
+                                    }
+                                    else
+                                    {
+
+                                        <span style="color:var(--text-muted);font-weight:700;">—</span>
+                                    }
+                                </td>
+                                <td><span class="badge @statusBadge.Item1">@statusBadge.Item2</span></td>
+                                <td style="color:var(--text-muted);font-size:.8rem;">@r.CreatedAt.ToString("dd MMM yyyy")</td>
+                            </tr>
+                                                        }
+                        </tbody>
+                    </table>
+                </div>
+                                }
+            </div>
+        </div>
+
+        <!-- TAB: ADOPTION -->
+        <div class="tab-pane" id="tab-adoption">
+            <div class="inner-card">
+                <div class="inner-card-head"><div class="inner-card-title">🏠 Adoption Posts (@Model.AdoptionCount)</div></div>
+                @if (!Model.AdoptionPosts.Any())
+                {
+                    <div style="text-align:center;padding:32px;color:var(--text-muted);font-weight:700;">🏠 No adoption posts submitted yet.</div>
+                }
+                else
+                {
+                    <div class="table-wrap">
+                        <table>
+                            <thead><tr><th>Pet</th><th>Location</th><th>Reason</th><th>❤️ Likes</th><th>Status</th><th>Posted</th></tr></thead>
+                            <tbody>
+                                @foreach (var p in Model.AdoptionPosts.OrderByDescending(x => x.CreatedAt))
+                                {
+                                    var statusBadge = p.Status switch
+                                    {
+                                        "Approved" => ("badge-success", "✅ Approved"),
+                                        "Pending" => ("badge-warning", "⏳ Pending"),
+                                        "Closed" => ("badge-muted", "🔒 Closed"),
+                                        "Rejected" => ("badge-danger", "❌ Rejected"),
+                                        _ => ("badge-muted", p.Status)
+                                    };
+                                    <tr>
+                                        <td>
+                                            <div class="user-name">@p.PetName</div>
+                                            <div class="user-sub">
+                                                @p.AnimalType @if (!string.IsNullOrEmpty(p.Breed)) {
+                                                <text>· @p.Breed</text>
+                                            }
+                                            · @p.Gender · @p.Age mo
+                                        </div>
+                                    </td>
+                                    <td style="font-size:.82rem;">
+                                        @p.City @if (!string.IsNullOrEmpty(p.Area)) {
+                                        <text>— @p.Area</text>
+                                    }
+                                </td>
+                                <td style="font-size:.8rem;color:var(--text-muted);max-width:140px;white-space:normal;">@(p.ReasonForAdoption ?? "—")</td>
+                                <td style="text-align:center;font-weight:900;">@p.Likes</td>
+                                <td>
+                                    <span class="badge @statusBadge.Item1">@statusBadge.Item2</span>
+                                    @if (!string.IsNullOrEmpty(p.AdoptionStatus))
+                                    {
+                                        <div style="font-size:.72rem;color:var(--text-muted);margin-top:3px;">
+                                            @p.AdoptionStatus
+                                        </div>
+                                    }
+                                </td>
+                                <td style="color:var(--text-muted);font-size:.8rem;">@p.CreatedAt.ToString("dd MMM yyyy")</td>
+                            </tr>
+                                                        }
+                        </tbody>
+                    </table>
+                </div>
+                                }
+            </div>
+        </div>
+
+        <!-- TAB: REWARDS -->
+        <div class="tab-pane" id="tab-rewards">
+            <div class="inner-card" style="margin-bottom:14px;">
+                <div class="inner-card-head"><div class="inner-card-title">💰 Wallet</div></div>
+                <div class="inner-card-body">
+                    @if (Model.Wallet == null)
+                    {
+                        <p style="color:var(--text-muted);font-weight:700;text-align:center;padding:12px 0;">No wallet created yet.</p>
+                    }
+                    else
+                    {
+                        <div style="display:flex;gap:20px;flex-wrap:wrap;align-items:center;">
+                            <div style="text-align:center;min-width:120px;">
+                                <div style="font-family:'Fredoka',sans-serif;font-size:2rem;font-weight:700;color:var(--brand-dark);">@Model.Wallet.Balance.ToString("F2")</div>
+                                <div style="font-size:.75rem;color:var(--text-muted);font-weight:800;">JOD Balance</div>
+                            </div>
+                            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                                <span class="badge @(Model.Wallet.Status == "Active" ? "badge-success" : "badge-danger")">@(Model.Wallet.Status == "Active" ? "✅ Active" : "🔒 Inactive")</span>
+                                <span class="badge badge-muted">📅 Since @Model.Wallet.CreatedAt?.ToString("dd MMM yyyy")</span>
+                            </div>
+                        </div>
+                        @if (Model.Transactions.Any())
+                        {
+                            <div style="margin-top:14px;border-top:1px solid var(--border);padding-top:12px;">
+                                <div style="font-size:.8rem;font-weight:900;color:var(--text-muted);margin-bottom:8px;">Recent Transactions</div>
+                                @foreach (var t in Model.Transactions.OrderByDescending(x => x.CreatedAt).Take(5))
+                                {
+                                    var isCredit = t.Amount > 0;
+                                    <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(221,209,191,.4);font-size:.83rem;">
+                                        <div>
+                                            <span style="font-weight:800;color:var(--brand-dark);">@(t.Type ?? "—")</span>
+                                            <span style="color:var(--text-muted);font-size:.76rem;margin-left:6px;">@t.CreatedAt?.ToString("dd MMM yyyy")</span>
+                                        </div>
+                                        <span style="font-weight:900;color:@(isCredit ? "var(--success)" : "var(--danger)");">@(isCredit ? "+" : "")@t.Amount.ToString("F2") JD</span>
+                                    </div>
+                                }
+                            </div>
+                        }
+                    }
+                </div>
+            </div>
+            <div class="inner-card">
+                <div class="inner-card-head"><div class="inner-card-title">🎁 Surprise Rewards (@Model.CouponsCount)</div></div>
+                @if (!Model.SurpriseRewards.Any())
+                {
+                    <div style="text-align:center;padding:32px;color:var(--text-muted);font-weight:700;">🎁 No surprise rewards received yet.</div>
+                }
+                else
+                {
+                    <div class="table-wrap">
+                        <table>
+                            <thead><tr><th>Reward</th><th>Type</th><th>Reason</th><th>Value</th><th>Given</th></tr></thead>
+                            <tbody>
+                                @foreach (var r in Model.SurpriseRewards.OrderByDescending(x => x.CreatedAt))
+                                {
+                                    var typeIcon = r.RewardType switch { "WalletCredit" => "💰", "StoreDiscount" => "🏪", "ClinicSession" => "🏥", "DeliveryVoucher" => "🚚", _ => "🎁" };
+                                    <tr>
+                                        <td><div class="user-name">@r.RewardTitle</div></td>
+                                        <td><span class="badge badge-warning">@typeIcon @(r.RewardType ?? "—")</span></td>
+                                        <td style="font-size:.8rem;color:var(--text-muted);">
+                                            @(r.ReasonCategory ?? "—")
+                                            @if (!string.IsNullOrEmpty(r.ReasonNote))
+                                            {
+                                                <div>@r.ReasonNote</div>
+                                            }
+                                        </td>
+                                        <td style="font-weight:900;color:var(--success);">@r.RewardDisplay</td>
+                                        <td style="color:var(--text-muted);font-size:.8rem;">@r.CreatedAt.ToString("dd MMM yyyy")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- TAB: ORDERS -->
+        <div class="tab-pane" id="tab-orders">
+            <div class="inner-card">
+                <div class="inner-card-head"><div class="inner-card-title">🛍️ Orders (@Model.OrdersCount)</div></div>
+                @if (!Model.Orders.Any())
+                {
+                    <div style="text-align:center;padding:32px;color:var(--text-muted);font-weight:700;">🛍️ No orders placed yet.</div>
+                }
+                else
+                {
+                    <div class="table-wrap">
+                        <table>
+                            <thead><tr><th>Order</th><th>Store</th><th>Recipient</th><th>Payment</th><th>Status</th><th>Date</th></tr></thead>
+                            <tbody>
+                                @foreach (var o in Model.Orders.OrderByDescending(x => x.CreatedAt))
+                                {
+                                    var statusBadge = o.Status switch
+                                    {
+                                        "Pending" => ("badge-warning", "⏳ Pending"),
+                                        "Confirmed" => ("badge-info", "✅ Confirmed"),
+                                        "Shipped" => ("badge-info", "🚚 Shipped"),
+                                        "Delivered" => ("badge-success", "📦 Delivered"),
+                                        "Cancelled" => ("badge-danger", "❌ Cancelled"),
+                                        _ => ("badge-muted", o.Status)
+                                    };
+                                    var payBadge = o.PaymentStatus switch
+                                    {
+                                        "Paid" => ("badge-success", "💳 Paid"),
+                                        "Pending" => ("badge-warning", "⏳ Pending"),
+                                        "Unpaid" => ("badge-danger", "❌ Unpaid"),
+                                        _ => ("badge-muted", o.PaymentStatus)
+                                    };
+                                    <tr>
+                                        <td>
+                                            <div class="user-name">@o.OrderCode</div>
+                                            <div class="user-sub">Fee: @o.DeliveryFee.ToString("F2") JD</div>
+                                        </td>
+                                        <td style="font-size:.82rem;">@((ViewBag.StoreNames as Dictionary<int, string>)?.GetValueOrDefault(o.IdStore) ?? "—")</td>
+                                        <td style="font-size:.82rem;">
+                                            <div class="user-name">@o.RecipientName</div>
+                                            <div class="user-sub">@o.RecipientPhone</div>
+                                        </td>
+                                        <td><span class="badge @payBadge.Item1">@payBadge.Item2</span></td>
+                                        <td><span class="badge @statusBadge.Item1">@statusBadge.Item2</span></td>
+                                        <td style="color:var(--text-muted);font-size:.8rem;">@o.CreatedAt.ToString("dd MMM yyyy")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+
+      <!-- TAB: APPOINTMENTS -->
+<div class="tab-pane" id="tab-appointments">
+    <div class="inner-card">
+        <div class="inner-card-head">
+            <div class="inner-card-title">📅 Appointments (@Model.AppointmentsCount)</div>
+        </div>
+        @if (!Model.Appointments.Any())
+        {
+            <div style="text-align:center;padding:32px;
+                        color:var(--text-muted);font-weight:700;">
+                📅 No appointments booked yet.
+            </div>
+        }
+        else
+        {
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date & Time</th>
+                            <th>Clinic</th>
+                            <th>Doctor</th>
+                            <th>Service</th>
+                            <th>Pet</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var a in Model.Appointments.OrderByDescending(x => x.AppointmentDate))
+                        {
+                            <tr>
+                                <td>
+                                    <div class="user-name">
+                                        @a.AppointmentDate.ToString("dd MMM yyyy")
+                                    </div>
+                                    <div class="user-sub">
+                                        @a.TimeDisplay
+                                    </div>
+                                </td>
+                                <td style="font-size:.82rem;">@(a.ClinicName ?? "—")</td>
+                                <td style="font-size:.82rem;">
+                                    <div class="user-name">@(a.DoctorName ?? "—")</div>
+                                    @if (!string.IsNullOrEmpty(a.DoctorSpecialization))
+                                    {
+                                        <div class="user-sub">@a.DoctorSpecialization</div>
+                                    }
+                                </td>
+                                <td style="font-size:.82rem;">@(a.ServiceName ?? "—")</td>
+                                <td style="font-size:.82rem;">@(a.PetName ?? "—")</td>
+                                <td>
+                                    <span class="badge @(a.Status?.ToLower() switch {
+                                        "confirmed"  => "badge-success",
+                                        "completed"  => "badge-info",
+                                        "cancelled"  => "badge-danger",
+                                        "noshow"     => "badge-warning",
+                                        _            => "badge-muted"
+                                    })">
+                                        @a.StatusEmoji @a.Status
+                                    </span>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
+
+        <!-- TAB: TIMELINE -->
+        <div class="tab-pane" id="tab-timeline">
+            <div class="inner-card">
+                <div class="inner-card-head"><div class="inner-card-title">⏱️ Activity Timeline</div></div>
+                <div class="inner-card-body">
+                    @{
+                        var events = new List<(string Icon, string Title, string Sub, DateTime? Date, string Color)>();
+                        events.Add(("🎉", "Account Created", "Welcome to Waffy!", u.CreatedAt, "#7bb33a"));
+                        foreach (var pet in Model.Pets)
+                            events.Add(("🐾", $"Pet Added — {pet.Name}", $"{pet.Species ?? pet.Breed ?? "—"} · {(pet.Gender ?? "—")}", pet.CreatedAt, "#7bb33a"));
+                        foreach (var r in Model.LostReports)
+                            events.Add(("🔍", $"Lost Pet Report — {r.PetName}", $"{r.City} · {(r.RewardAmount > 0 ? $"Reward: {r.RewardAmount:F2} JD" : "No reward")} · {r.Status}", r.CreatedAt, "#e65100"));
+                        foreach (var p in Model.AdoptionPosts)
+                            events.Add(("🏠", $"Adoption Ad — {p.PetName}", $"{p.AnimalType} · {p.City} · {p.Status}", p.CreatedAt, "#5a9ecf"));
+                        foreach (var o in Model.Orders)
+                            events.Add(("🛍️", $"Order — {o.OrderCode}", $"Status: {o.Status} · Payment: {o.PaymentStatus}", o.CreatedAt, "#7b5ea7"));
+                        foreach (var t in Model.Transactions.Where(t => t.Type != "RewardHold" && t.Type != "RewardReturn"))
+                        {
+                            var isCredit = t.Amount > 0;
+                            events.Add((isCredit ? "💰" : "💸", isCredit ? $"Wallet Credit — +{t.Amount:F2} JD" : $"Payment — {Math.Abs(t.Amount):F2} JD", t.Type ?? "—", t.CreatedAt ?? DateTime.UtcNow, isCredit ? "#2d7a2d" : "#b91c1c"));
+                        }
+                        foreach (var r in Model.SurpriseRewards)
+                            events.Add(("🎁", $"Surprise Reward — {r.RewardTitle}", $"{r.RewardType} · {r.ReasonCategory ?? "—"} · {r.RewardDisplay}", r.CreatedAt, "#9b6000"));
+                        var sorted = events.OrderByDescending(e => e.Date).ToList();
+                    }
+                    @if (!sorted.Any())
+                    {
+                        <div style="text-align:center;padding:32px;color:var(--text-muted);font-weight:700;">⏱️ No activity recorded yet.</div>
+                    }
+                    else
+                    {
+                        <div class="tl-wrap">
+                            @foreach (var ev in sorted)
+                            {
+                                <div class="tl-row">
+                                    <div class="tl-dot" style="background:@ev.Color;"></div>
+                                    <div style="font-size:1.1rem;flex-shrink:0;">@ev.Icon</div>
+                                    <div style="flex:1;">
+                                        <div style="font-weight:900;color:var(--brand-dark);font-size:.86rem;">@ev.Title</div>
+                                        <div style="font-size:.76rem;color:var(--text-muted);font-weight:700;margin-top:2px;">@ev.Sub</div>
+                                    </div>
+                                    <div style="font-size:.75rem;color:var(--text-muted);font-weight:700;white-space:nowrap;flex-shrink:0;">@(ev.Date?.ToString("dd MMM yyyy") ?? "—")</div>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB: COMPLAINTS -->
+        <div class="tab-pane" id="tab-complaints">
+            <div class="inner-card">
+                <div class="inner-card-head"><div class="inner-card-title">🚨 Complaints (@Model.ComplaintsCount)</div></div>
+                @if (!Model.Complaints.Any())
+                {
+                    <div style="text-align:center;padding:32px;color:var(--text-muted);font-weight:700;">🚨 No complaints submitted yet.</div>
+                }
+                else
+                {
+                    <div class="table-wrap">
+                        <table>
+                            <thead><tr><th>Title</th><th>Target</th><th>Priority</th><th>Status</th><th>Date</th></tr></thead>
+                            <tbody>
+                                @foreach (var c in Model.Complaints.OrderByDescending(x => x.CreatedAt))
+                                {
+                                    var priorityBadge = c.Priority switch
+                                    {
+                                        "Low" => ("badge-muted", "🟢 Low"),
+                                        "Medium" => ("badge-info", "🔵 Medium"),
+                                        "High" => ("badge-warning", "🟡 High"),
+                                        "Urgent" => ("badge-danger", "🔴 Urgent"),
+                                        _ => ("badge-muted", c.Priority ?? "—")
+                                    };
+                                    var statusBadge = c.Status switch
+                                    {
+                                        "Open" => ("badge-warning", "📬 Open"),
+                                        "Investigating" => ("badge-info", "🔍 Investigating"),
+                                        "Resolved" => ("badge-success", "✅ Resolved"),
+                                        "Closed" => ("badge-muted", "🔒 Closed"),
+                                        _ => ("badge-muted", c.Status ?? "—")
+                                    };
+                                    <tr>
+                                        <td>
+                                            <div class="user-name">@(c.Title ?? "—")</div>
+                                            <div class="user-sub" style="max-width:200px;white-space:normal;font-size:.74rem;">
+                                                @(c.Description?.Length > 60 ? c.Description[..60] + "..." : c.Description ?? "—")
+                                            </div>
+                                        </td>
+                                        <td style="font-size:.82rem;">
+                                            <div class="user-name">@(c.TargetType ?? "—")</div>
+                                            @if (!string.IsNullOrEmpty(c.TargetName))
+                                            {
+                                                <div class="user-sub">@c.TargetName</div>
+                                            }
+                                        </td>
+                                        <td><span class="badge @priorityBadge.Item1">@priorityBadge.Item2</span></td>
+                                        <td><span class="badge @statusBadge.Item1">@statusBadge.Item2</span></td>
+                                        <td style="color:var(--text-muted);font-size:.8rem;">@(c.CreatedAt?.ToString("dd MMM yyyy") ?? "—")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+
+
+        <!-- TAB: CONTACT -->
+        <div class="tab-pane" id="tab-contact">
+            <div class="grid-2">
+                <div class="inner-card">
+                    <div class="inner-card-head"><div class="inner-card-title">✉️ Compose Message</div></div>
+                    <div class="inner-card-body">
+                        <form method="post" asp-controller="SuperAdmin" asp-action="SendMessage">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="userId" value="@u.UserId" />
+                            <input type="hidden" name="returnSearch" value="@fSearch" />
+                            <input type="hidden" name="returnStatus" value="@fStatus" />
+                            <input type="hidden" name="returnRole" value="@fRole" />
+                            <input type="hidden" name="returnPage" value="@fPage" />
+                            <div class="compose-field">
+                                <div class="compose-label">Message Type</div>
+                                <select name="msgType" class="compose-select">
+                                    <option value="Warning">⚠️ Warning</option>
+                                    <option value="Notification">🔔 Notification</option>
+                                    <option value="Info">📧 Info</option>
+                                    <option value="Action">⚡ Action Required</option>
+                                </select>
+                            </div>
+                            <div class="compose-field">
+                                <div class="compose-label">Priority</div>
+                                <select name="priority" class="compose-select">
+                                    <option value="Low">🟢 Low</option>
+                                    <option value="Normal" selected>🔵 Normal</option>
+                                    <option value="High">🟡 High</option>
+                                    <option value="Urgent">🔴 Urgent</option>
+                                </select>
+                            </div>
+                            <div class="compose-field">
+                                <div class="compose-label">Template</div>
+                                <select class="compose-select" id="templateSelect" onchange="applyTemplate(this.value)">
+                                    <option value="">Select a template...</option>
+                                    <option value="warn_policy">⚠️ Policy Violation Warning</option>
+                                    <option value="warn_suspicious">⚠️ Suspicious Activity</option>
+                                    <option value="notif_found">🔔 Pet Found Match</option>
+                                    <option value="positive">🌟 Community Thanks</option>
+                                </select>
+                            </div>
+                            <div class="compose-field">
+                                <div class="compose-label">Title <span style="color:var(--danger);">*</span></div>
+                                <input class="compose-input" id="msgTitle" name="title" placeholder="Message subject..." required />
+                            </div>
+                            <div class="compose-field">
+                                <div class="compose-label">Message <span style="color:var(--danger);">*</span></div>
+                                <textarea class="compose-textarea" id="msgBody" name="message" placeholder="Write your message here..." required></textarea>
+                            </div>
+                            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                                <button type="submit" class="btn btn-primary btn-sm">📤 Send</button>
+                                <button type="button" class="btn btn-outline btn-sm" onclick="clearMsg()">🗑️ Clear</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                @* ── Recipient Info ── *@
+                <div class="inner-card">
+                    <div class="inner-card-head"><div class="inner-card-title">📋 Recipient Info</div></div>
+                    <div class="inner-card-body">
+                        <div class="info-list">
+                            <div class="info-line"><span class="info-key">Name</span><span class="info-val">@u.FullName</span></div>
+                            <div class="info-line"><span class="info-key">Email</span><span class="info-val">@u.Email</span></div>
+                            <div class="info-line"><span class="info-key">Phone</span><span class="info-val">@(u.Phone ?? "—")</span></div>
+                            <div class="info-line">
+                                <span class="info-key">Status</span>
+                                <span class="info-val"><span class="badge @u.StatusBadgeClass">@u.StatusIcon @u.AccountStatus</span></span>
+                            </div>
+                            <div class="info-line">
+                                <span class="info-key">Warnings</span>
+                                <span class="info-val">
+                                    @if (u.WarningCount == 0)
+                                    {
+                                        <span style="color:var(--success);font-weight:900;">✅ None</span>
+                                    }
+                                    else
+                                    {
+
+                                        <span style="color:var(--danger);font-weight:900;">⚠️ @u.WarningCount</span>
+                                    }
+                                </span>
+                            </div>
+                            <div class="info-line"><span class="info-key">Last Active</span><span class="info-val">@u.LastActiveLabel</span></div>
+                        </div>
+                        <div style="margin-top:14px;padding:12px;background:var(--surface-2);
+                    border-radius:12px;border:1px solid var(--border);
+                    font-size:.78rem;color:var(--text-muted);font-weight:700;">
+                            💡 Message will be sent as an in-app notification.
+                            User will see it when they next open Waffy.
+                        </div>
+                    </div>
+                </div>
+
+                @* ── Message History ── *@
+                <div class="inner-card" style="margin-top:14px;">
+                    <div class="inner-card-head">
+                        <div class="inner-card-title">📨 Message History</div>
+                        <span class="badge badge-muted">@Model.MessageHistory.Count sent</span>
+                    </div>
+
+                    @if (!Model.MessageHistory.Any())
+                    {
+                        <div style="text-align:center;padding:32px;
+                            color:var(--text-muted);font-weight:700;">
+                            📭 No messages sent yet.
+                        </div>
+                    }
+                    else
+                    {
+                        <div style="max-height:320px;overflow-y:auto;">
+                            @foreach (var msg in Model.MessageHistory)
+                            {
+                                var typeIcon = msg.Type switch
+                                {
+                                    "Warning" => "⚠️",
+                                    "Notification" => "🔔",
+                                    "Info" => "📧",
+                                    "Action" => "⚡",
+                                    _ => "📨"
+                                };
+                                var typeColor = msg.Type switch
+                                {
+                                    "Warning" => "var(--warning)",
+                                    "Action" => "var(--danger)",
+                                    _ => "var(--brand)"
+                                };
+                                <div style="padding:12px 18px;
+                                            border-bottom:1px solid rgba(221,209,191,.55);
+                                            transition:.15s;">
+                                    <div style="display:flex;justify-content:space-between;
+                                                align-items:flex-start;gap:10px;">
+                                        <div style="flex:1;">
+                                            <div style="display:flex;align-items:center;gap:6px;
+                                                        margin-bottom:4px;">
+                                                <span style="font-size:.9rem;">@typeIcon</span>
+                                                <span style="font-weight:900;color:var(--brand-dark);
+                                                             font-size:.85rem;">
+                                                    @(msg.Title ?? "—")
+                                                </span>
+                                            </div>
+                                            <div style="font-size:.78rem;color:var(--text-muted);
+                                                        font-weight:700;line-height:1.5;">
+                                                @(msg.Message?.Length > 100
+                                                                                        ? msg.Message[..100] + "..."
+                                                                                        : msg.Message ?? "—")
+                                    </div>
+                                </div>
+                                <div style="text-align:right;flex-shrink:0;">
+                                    <div style="font-size:.74rem;color:var(--text-muted);
+                                        font-weight:700;">
+                                        @msg.CreatedAt?.ToString("dd MMM yyyy")
+                                    </div>
+                                    <div style="margin-top:4px;">
+                                        @if (msg.IsRead)
+                                                {
+                                                    <span style="font-size:.72rem;color:var(--success);
+                                                                         font-weight:800;">✅ Read</span>
+                                                }
+                                                else
+                                                {
+                                                    <span style="font-size:.72rem;color:var(--text-muted);
+                                                                         font-weight:800;">📭 Unread</span>
+                                                }
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+</main>
+
+</div>
+
+<!-- MODAL: Warn -->
+<div class="modal-overlay" id="warnModal">
+    <div class="modal-box" style="max-width:500px;">
+        <div class="modal-head">
+            <div class="modal-title">⚠️ Send Warning</div>
+            <button class="dp-close" onclick="closeM('warnModal')">✕</button>
+        </div>
+        <form method="post" asp-controller="SuperAdmin" asp-action="WarnUser">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="userId" value="@u.UserId" />
+            <input type="hidden" name="returnSearch" value="@fSearch" />
+            <input type="hidden" name="returnStatus" value="@fStatus" />
+            <input type="hidden" name="returnRole" value="@fRole" />
+            <input type="hidden" name="returnPage" value="@fPage" />
+            <div class="modal-body">
+                <div class="field">
+                    <label>Target User</label>
+                    <input type="text" value="@u.FullName" readonly style="background:#f5f0e8;border-radius:10px;padding:10px 14px;border:1px solid var(--border);width:100%;font-weight:800;" />
+                </div>
+                <div class="field">
+                    <label>Warning Type</label>
+                    <select name="warningType" class="compose-select">
+                        <option value="Policy Violation Warning">⚠️ Policy Violation</option>
+                        <option value="Suspicious Activity Warning">🔍 Suspicious Activity</option>
+                        <option value="False Report Warning">📋 False Report</option>
+                        <option value="Reward Abuse Warning">🎟️ Reward Abuse</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label>Message</label>
+                    <textarea name="message" class="compose-textarea" placeholder="Write warning message..." required></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline" onclick="closeM('warnModal')">Cancel</button>
+                <button type="submit" class="btn btn-warning">⚠️ Send Warning</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+
+@section PageScripts {
+    <script>
+        const currentUser = {
+            name:  '@u.FullName.Replace("'", "\\'")',
+            email: '@u.Email',
+            id:    @u.UserId
+        };
+
+        function showTab(id, btn) {
+            document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.tabs-row .tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById('tab-' + id)?.classList.add('active');
+            if (btn) btn.classList.add('active');
+        }
+
+        const TEMPLATES = {
+            warn_policy:     { title: '⚠️ Policy Violation Warning',     body: 'Your account activity has been reviewed and a policy violation was detected.' },
+            warn_suspicious: { title: '⚠️ Suspicious Activity Detected', body: 'We have noticed unusual activity on your account. Please review our terms.' },
+            notif_found:     { title: '🔔 Pet Match Found!',             body: 'A possible match has been found for your lost pet report. Please check the app.' },
+            positive:        { title: '🌟 Thank You for Helping!',       body: 'Your contributions to the Waffy community have been recognized. Thank you!' }
+        };
+
+        function applyTemplate(v) {
+            const t = TEMPLATES[v];
+            if (t) {
+                document.getElementById('msgTitle').value = t.title;
+                document.getElementById('msgBody').value  = t.body;
+            }
+        }
+
+        function clearMsg() {
+            document.getElementById('msgTitle').value       = '';
+            document.getElementById('msgBody').value        = '';
+            document.getElementById('templateSelect').value = '';
+        }
+
+        function openM(id)  { const m = document.getElementById(id); if (m) m.classList.add('open'); }
+        function closeM(id) { const m = document.getElementById(id); if (m) m.classList.remove('open'); }
+        document.querySelectorAll('.modal-overlay').forEach(m => {
+            m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); });
+        });
+
+        function toast(msg, type = 'success') {
+            const bg  = { success: 'var(--success-soft)', danger: 'var(--danger-soft)', warning: 'var(--warning-soft)' };
+            const col = { success: 'var(--success)',      danger: 'var(--danger)',      warning: '#9b6000' };
+            const t   = document.createElement('div');
+            t.style.cssText = `position:fixed;bottom:24px;right:24px;z-index:9999;padding:14px 20px;border-radius:14px;background:${bg[type]};border:1px solid ${col[type]}40;color:${col[type]};font-weight:800;font-size:.86rem;font-family:'Nunito',sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.12);animation:fadeUp .25s ease;max-width:320px;`;
+            t.textContent = msg;
+            document.body.appendChild(t);
+            setTimeout(() => t.remove(), 3000);
+        }
+
+        const fm = document.getElementById('flashMsg');
+        if (fm) { setTimeout(() => fm.style.opacity = '0', 3000); setTimeout(() => fm.remove(), 3400); }
+    </script>
+}

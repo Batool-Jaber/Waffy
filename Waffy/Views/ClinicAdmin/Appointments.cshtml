@@ -1,0 +1,802 @@
+﻿@model Waffy.Models.ViewModels.ClinicAppointmentsViewModel
+@{
+    ViewData["Title"] = "Waffy — Appointments";
+    
+    var userName   = Context.Session.GetString("UserName")   ?? "Clinic Manager";
+    var clinicName = Context.Session.GetString("ClinicName") ?? "Clinic";
+    var initials   = userName.Length > 0 ? userName[0].ToString().ToUpper() : "C";
+    var now        = DateTime.Now;
+
+    var pendingClinic = Model.Appointments.Count(a => a.Status == "PendingClinicAssignment");
+var pendingDoctor = Model.Appointments.Count(a => a.Status == "PendingDoctorApproval");
+var pendingCliq = Model.Appointments.Count(a => a.Status == "PendingPaymentVerification");
+}
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>@ViewData["Title"]</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="~/css/AdminClinic&Doctor.css">
+<link rel="stylesheet" href="~/css/AdminClinic-sidebar.css">
+<style>
+.kpi-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:16px;}
+.kpi-card{background:var(--ws);border-radius:14px;border:1px solid var(--line);padding:.8rem;text-align:center;}
+.kpi-val{font-family:'Fredoka',sans-serif;font-size:1.4rem;font-weight:700;color:var(--gd);}
+.kpi-lbl{font-size:.68rem;color:var(--muted);font-weight:700;margin-top:2px;}
+.pending-banner{background:#fff8e1;border:1.5px solid #fde68a;border-radius:14px;
+    padding:12px 16px;margin-bottom:16px;display:flex;align-items:center;
+    gap:12px;font-size:.84rem;font-weight:700;color:#9b6000;}
+.pending-count{background:#e07b3c;color:#fff;border-radius:999px;padding:2px 12px;font-size:.78rem;font-weight:900;}
+.f-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center;}
+.f-chip{padding:6px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--ws);
+    font-size:.82rem;font-weight:800;color:var(--muted);cursor:pointer;transition:.15s;text-decoration:none;}
+.f-chip:hover,.f-chip.active{border-color:var(--gd);background:var(--gp);color:var(--gd);}
+.f-chip-warn{border-color:#e07b3c!important;color:#e07b3c!important;background:#fef0e6!important;}
+.f-chip-warn.active,.f-chip-warn:hover{background:#e07b3c!important;color:#fff!important;}
+.s-wrap{position:relative;flex:1;min-width:180px;max-width:280px;}
+.s-inp{width:100%;padding:8px 12px 8px 32px;border:1.5px solid var(--line);border-radius:10px;
+    background:var(--ws);font-family:'Nunito',sans-serif;font-size:.84rem;font-weight:700;outline:none;box-sizing:border-box;}
+.s-inp:focus{border-color:var(--gd);}
+.s-ico{position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:13px;color:var(--muted);pointer-events:none;}
+.doc-sel{padding:8px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--ws);
+    font-family:'Nunito',sans-serif;font-size:.84rem;font-weight:700;color:var(--text);outline:none;cursor:pointer;}
+.ap-table{width:100%;border-collapse:collapse;}
+.ap-table th{font-size:.74rem;font-weight:900;color:var(--muted);padding:8px 12px;
+    text-align:left;border-bottom:1.5px solid var(--line);white-space:nowrap;background:var(--ws);}
+.ap-table td{font-size:.84rem;padding:10px 12px;border-bottom:.5px solid var(--line);vertical-align:middle;}
+.ap-table tr:last-child td{border-bottom:none;}
+.ap-table tbody tr:hover td{background:var(--gp);}
+.t-time{font-family:'Fredoka',sans-serif;font-size:.9rem;font-weight:700;color:var(--gd);}
+.t-date{font-size:.71rem;color:var(--muted);font-weight:700;margin-top:1px;}
+.t-name{font-weight:900;font-size:.86rem;color:var(--text);}
+.t-sub{font-size:.73rem;color:var(--muted);font-weight:700;margin-top:1px;}
+.pet-img{width:34px;height:34px;border-radius:8px;overflow:hidden;display:inline-flex;
+    align-items:center;justify-content:center;background:var(--gp);font-size:.9rem;
+    border:1px solid var(--b2);flex-shrink:0;vertical-align:middle;margin-right:6px;}
+.pet-img img{width:100%;height:100%;object-fit:cover;}
+.act-row{display:flex;gap:4px;flex-wrap:wrap;align-items:center;}
+.s-pend-c{background:#fff8e1;color:#9b6000;border:1px solid #fde68a;border-radius:8px;padding:2px 8px;font-size:.72rem;font-weight:900;}
+.s-pend-d{background:#e8f0fe;color:#1a3a8f;border:1px solid #c5d0e8;border-radius:8px;padding:2px 8px;font-size:.72rem;font-weight:900;}
+.s-noshow{background:#fef0e6;color:#e07b3c;border:1px solid #f0c4a0;border-radius:8px;padding:2px 8px;font-size:.72rem;font-weight:900;}
+.dep-chip{display:inline-flex;align-items:center;font-size:.68rem;font-weight:800;
+    background:#e8f0fe;color:#1a3a8f;border-radius:999px;padding:1px 7px;border:1px solid #c5d0e8;margin-top:2px;}
+.dep-ok{background:var(--gp);color:var(--gd);border-color:var(--b2);}
+.dep-cliq-pending{background:#fff8e1;color:#9b6000;border-color:#fde68a;}
+
+/* Modals */
+.det-modal{max-width:500px;max-height:90vh;display:flex;flex-direction:column;overflow:hidden;}
+.det-modal .modal-body{overflow-y:auto;flex:1;padding:0;}
+.det-hero{display:flex;gap:14px;align-items:center;padding:1.1rem 1.2rem;background:var(--gp);border-bottom:1px solid var(--b2);}
+.det-hero-img{width:60px;height:60px;border-radius:12px;overflow:hidden;flex-shrink:0;
+    background:var(--ws);border:2px solid var(--b2);display:flex;align-items:center;justify-content:center;font-size:1.6rem;}
+.det-hero-img img{width:100%;height:100%;object-fit:cover;}
+.det-sec{padding:.7rem 1.2rem;}
+.det-sec-title{font-family:'Fredoka',sans-serif;font-size:.84rem;font-weight:700;color:var(--gd);margin-bottom:7px;}
+.det-row{display:flex;gap:8px;padding:4px 0;border-bottom:.5px solid var(--line);font-size:.82rem;}
+.det-row:last-child{border-bottom:none;}
+.det-lbl{width:110px;color:var(--muted);font-weight:700;flex-shrink:0;}
+.det-val{font-weight:800;color:var(--text);flex:1;}
+.assign-card{border-radius:12px;border:1.5px solid var(--line);background:var(--ws);
+    padding:.8rem;cursor:pointer;transition:.18s;display:flex;align-items:center;gap:10px;margin-bottom:6px;}
+.assign-card:hover{border-color:var(--gd);background:var(--gp);}
+.assign-card.sel{border-color:var(--gd);background:var(--gp);outline:2px solid var(--gd);}
+.assign-card.disabled{opacity:.45;cursor:not-allowed;}
+.av-ok{color:var(--gd);font-size:.7rem;font-weight:900;}
+.av-no{color:var(--wr);font-size:.7rem;font-weight:900;}
+.av-warn{color:#e07b3c;font-size:.7rem;font-weight:900;}
+.confirm-modal{max-width:420px;}
+.c-icon{font-size:2rem;text-align:center;margin-bottom:6px;}
+.c-title{font-family:'Fredoka',sans-serif;font-size:1.05rem;font-weight:700;color:var(--text);text-align:center;margin-bottom:4px;}
+.c-msg{font-size:.83rem;color:var(--muted);font-weight:700;text-align:center;margin-bottom:.8rem;line-height:1.6;}
+.c-select{width:100%;padding:8px 12px;border:1.5px solid var(--line);border-radius:10px;
+    font-family:'Nunito',sans-serif;font-size:.84rem;font-weight:700;outline:none;margin-bottom:.8rem;box-sizing:border-box;}
+@@media(max-width:1024px){.kpi-grid{grid-template-columns:repeat(3,1fr);}}
+@@media(max-width:640px){.kpi-grid{grid-template-columns:repeat(2,1fr);}
+    .ap-table th:nth-child(4),.ap-table td:nth-child(4){display:none;}}
+</style>
+</head>
+<body class="admin-shell">
+<div class="wa-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+<div class="wa-shell" id="waShell">
+
+ @await Html.PartialAsync("~/Views/ClinicAdmin/_ClinicAdminSidebar.cshtml")
+
+
+<header class="wa-tn">
+    <button class="tn-toggle" type="button" onclick="toggleSidebar()">☰</button>
+    <div class="tn-bread"><span>Daily Management</span><span>/</span><b>Appointments</b></div>
+    <div class="tn-center">
+        <div class="tn-center-main">Appointments</div>
+        <div class="tn-center-sub">@clinicName</div>
+    </div>
+    <div class="tn-spacer"></div>
+    <div class="tn-right">
+        <div class="tn-identity">🏥 @clinicName</div>
+        <button class="tn-btn notif-btn" type="button">🔔</button>
+        <div class="tn-sep"></div>
+        <div class="tn-profile">
+            <div class="tn-av">@initials</div>
+            <div><div class="tn-pname">@userName</div><div class="tn-prole">Clinic Manager 👑</div></div>
+        </div>
+    </div>
+</header>
+
+<main class="wa-main">
+<section class="page-hero">
+    <div><h1>Appointments</h1><p>Manage and approve appointment requests.</p></div>
+</section>
+<div class="page-body">
+
+@if (TempData["ApptSuccess"] != null)
+{
+    <div style="background:#eef4dd;border:1.5px solid #8da546;border-radius:14px;
+                padding:14px 18px;margin-bottom:14px;display:flex;
+                align-items:center;gap:12px;">
+        <span style="font-size:1.2rem;">✅</span>
+        <div>
+            <div style="font-weight:900;color:#5f7430;font-size:.9rem;">
+                Action Completed
+            </div>
+            <div style="font-weight:700;color:#5f7430;font-size:.84rem;margin-top:2px;">
+                @TempData["ApptSuccess"]
+            </div>
+        </div>
+    </div>
+}
+@if (TempData["ApptError"] != null)
+{
+    <div style="background:#faece8;border:1.5px solid #c86a5c;border-radius:14px;
+                padding:14px 18px;margin-bottom:14px;display:flex;
+                align-items:center;gap:12px;">
+        <span style="font-size:1.2rem;">⚠️</span>
+        <div>
+            <div style="font-weight:900;color:#c86a5c;font-size:.9rem;">
+                Action Notice
+            </div>
+            <div style="font-weight:700;color:#c86a5c;font-size:.84rem;margin-top:2px;">
+                @TempData["ApptError"]
+            </div>
+        </div>
+    </div>
+}
+
+
+@if (TempData["ApptError"] != null)
+{<div style="background:#faece8;border:1px solid rgba(200,106,92,.3);border-radius:12px;padding:10px 16px;margin-bottom:12px;font-weight:800;color:#c86a5c;font-size:.86rem;">⚠️ @TempData["ApptError"]</div>}
+
+@* Pending banner — clinic approval only *@
+@if (pendingClinic > 0)
+{
+<div class="pending-banner">
+    <span style="font-size:1.1rem;">⏳</span>
+    <div>
+       <strong>@pendingClinic request(s) need doctor assignment</strong>
+— Select an available doctor for each paid appointment.
+    </div>
+    <span class="pending-count">@pendingClinic Pending</span>
+</div>
+}
+
+@* Info: doctor-specific appointments await the doctor, not clinic *@
+@if (pendingDoctor > 0)
+{
+<div style="background:#e8f0fe;border:1.5px solid #c5d0e8;border-radius:14px;
+            padding:10px 16px;margin-bottom:12px;display:flex;align-items:center;
+            gap:10px;font-size:.83rem;font-weight:700;color:#1a3a8f;">
+    <span style="font-size:1rem;">👨‍⚕️</span>
+    <div>
+        <strong>@pendingDoctor appointment(s) awaiting doctor approval</strong>
+        — These were booked with specific doctors. Doctors must approve or reject them.
+    </div>
+</div>
+}
+@if (Model.TodayAppointments.Any())
+{
+    <div style="background:#fff;border:1.5px solid #8da546;border-radius:16px;
+                padding:1rem 1.2rem;margin-bottom:16px;">
+        <div style="font-family:'Fredoka',sans-serif;font-size:.95rem;
+                    font-weight:700;color:var(--gd);margin-bottom:10px;">
+            📅 Today's Appointments
+            <span style="background:var(--gd);color:#fff;border-radius:999px;
+                         padding:1px 10px;font-size:.76rem;margin-left:6px;">
+                @Model.TodayAppointments.Count
+            </span>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            @foreach (var a in Model.TodayAppointments)
+            {
+                <div style="background:var(--gp);border:1px solid var(--b2);
+                            border-radius:12px;padding:8px 12px;min-width:160px;">
+                    <div style="font-family:'Fredoka',sans-serif;font-size:1rem;
+                                font-weight:700;color:var(--gd);">
+                        @a.StartTime.ToString(@"hh\:mm")
+                    </div>
+                    <div style="font-weight:800;font-size:.84rem;color:var(--text);">
+                        @(a.PetName ?? "No pet") · @(a.UserFullName ?? "—")
+                    </div>
+                    <div style="font-size:.74rem;color:var(--muted);font-weight:700;">
+                        @if (!string.IsNullOrEmpty(a.DoctorName))
+                        { <text>Dr. @a.DoctorName</text> }
+                        else
+                        { <text>Doctor TBD</text> }
+                    </div>
+                    @{
+                      var todayBadge = a.Status switch {
+    "Confirmed"                  => ("✅","#5f7430"),
+    "PendingClinicAssignment"    => ("⏳","#9b6000"),
+    "PendingDoctorApproval"      => ("👨‍⚕️","#1a3a8f"),
+    "PendingPaymentVerification" => ("📱","#9b6000"),
+    _                            => ("•","#888")
+};
+                    }
+                    <span style="font-size:.7rem;font-weight:900;color:@todayBadge.Item2;">
+                        @todayBadge.Item1 @a.Status
+                    </span>
+                </div>
+            }
+        </div>
+    </div>
+}
+<!-- KPIs -->
+<div class="kpi-grid">
+    <div class="kpi-card"><div class="kpi-val">@Model.TotalCount</div><div class="kpi-lbl">📋 Total</div></div>
+    <div class="kpi-card"><div class="kpi-val" style="color:#9b6000;">@pendingClinic</div><div class="kpi-lbl">⏳ Need Assignment</div></div>
+    <div class="kpi-card"><div class="kpi-val" style="color:#1a3a8f;">@pendingDoctor</div><div class="kpi-lbl">👨‍⚕️ With Doctor</div></div>
+    <div class="kpi-card"><div class="kpi-val" style="color:var(--gd);">@Model.ConfirmedCount</div><div class="kpi-lbl">✅ Confirmed</div></div>
+    <div class="kpi-card"><div class="kpi-val" style="color:#5f7430;">@Model.CompletedCount</div><div class="kpi-lbl">🏁 Completed</div></div>
+    <div class="kpi-card"><div class="kpi-val" style="color:var(--wr);">@Model.CancelledCount</div><div class="kpi-lbl">❌ Cancelled</div></div>
+</div>
+
+<!-- Filters -->
+<div class="f-bar">
+    <div class="s-wrap">
+        <span class="s-ico">🔍</span>
+        <input class="s-inp" id="searchInput" placeholder="Search pet, owner, doctor..." oninput="filterTable()">
+    </div>
+    @if (Model.DoctorNames.Any())
+    {
+        <select class="doc-sel" id="docFilter" onchange="filterTable()">
+            <option value="">All Doctors</option>
+            @foreach (var dn in Model.DoctorNames){ <option value="@dn">Dr. @dn</option> }
+        </select>
+    }
+    @foreach (var (lbl,val,cls) in new[]{
+    ("All","All",""),
+    ("📱 Waiting Waffy Verification","PendingPaymentVerification",""),
+    ("⏳ Need Assignment","PendingClinicAssignment","f-chip-warn"),
+    ("👨‍⚕️ With Doctor","PendingDoctorApproval",""),
+    ("✅ Confirmed","Confirmed",""),
+    ("🏁 Completed","Completed",""),
+    ("❌ Cancelled","Cancelled","")
+})
+    {
+        <a asp-controller="ClinicAdmin" asp-action="Appointments"
+           asp-route-statusFilter="@val"
+           class="f-chip @cls @(Model.StatusFilter == val ? "active" : "")">@lbl</a>
+    }
+    <span style="margin-left:auto;font-size:.78rem;font-weight:700;color:var(--muted);" id="countLabel">
+        @Model.Appointments.Count result(s)
+    </span>
+</div>
+
+<!-- Table -->
+<div class="chart-card" style="padding:0;overflow:hidden;">
+    <div style="display:flex;align-items:center;justify-content:space-between;
+                padding:.9rem 1.2rem;border-bottom:1px solid var(--line);">
+        <div style="font-family:'Fredoka',sans-serif;font-size:.92rem;font-weight:700;color:var(--gd);">
+            📋 Appointment List
+        </div>
+    </div>
+    @if (!Model.Appointments.Any())
+    {
+        <div style="text-align:center;padding:3rem;color:var(--muted);font-weight:700;">
+            <div style="font-size:2rem;margin-bottom:8px;">📅</div>No appointments found.
+        </div>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="ap-table" id="apptTable">
+                <thead>
+                    <tr>
+                        <th>Date / Time</th>
+                        <th>Pet &amp; Owner</th>
+                        <th>Doctor</th>
+                        <th>Service</th>
+                        <th>Status</th>
+                        <th>Deposit</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="apptTbody">
+                @foreach (var a in Model.Appointments)
+                {
+                    var isToday = a.AppointmentDate.Date == now.Date;
+                    var petNameE  = (a.PetName ?? "").Replace("'","&#39;");
+                    var ownerNameE = (a.UserFullName ?? "").Replace("'","&#39;");
+                    <tr data-id="@a.Id"
+                        data-depositmethod="@(a.DepositPayMethod ?? "")"
+data-depositpaid="@(a.DepositPaid ? "1" : "0")"
+
+                        data-status="@a.Status"
+                        data-petid="@(a.IdPet ?? 0)"
+                        data-petname="@petNameE"
+                        data-petimg="@(a.PetImageUrl ?? "")"
+                        data-petspecies="@(a.PetSpecies ?? "")"
+                        data-ownername="@ownerNameE"
+                        data-ownerphone="@(a.UserPhone ?? "")"
+                        data-docname="@((a.DoctorName ?? "").Replace("'","&#39;"))"
+                        data-docspec="@(a.DoctorSpecialization ?? "")"
+                        data-date="@a.AppointmentDate.ToString("dd MMM yyyy")"
+                        data-time="@a.StartTime.ToString(@"hh\:mm")"
+                        data-endtime="@(a.EndTime?.ToString(@"hh\:mm") ?? "")"
+                        data-service="@(a.ServiceName ?? "")"
+                        data-urgency="@(a.UrgencyLevel ?? "Normal")"
+                        data-reason="@((a.Reason ?? "").Replace("'","&#39;"))"
+                       
+                        data-apptdate="@a.AppointmentDate.ToString("yyyy-MM-dd")"
+                        data-search="@($"{a.PetName} {a.UserFullName} {a.DoctorName} {a.ServiceName}".ToLower())"
+                        data-doctor="@(a.DoctorName ?? "")">
+
+                        <!-- Date / Time -->
+                        <td>
+                            <div class="t-time">@a.StartTime.ToString(@"hh\:mm")</div>
+                            <div class="t-date">
+                                @if (isToday)
+                                {<span style="color:var(--gd);font-weight:900;">Today</span>}
+                                else
+                                {@a.AppointmentDate.ToString("dd MMM yyyy")}
+                            </div>
+                        </td>
+
+                        <!-- Pet & Owner -->
+                        <td>
+                            <div style="display:flex;align-items:center;">
+                                <div class="pet-img">
+                                    @if (!string.IsNullOrEmpty(a.PetImageUrl))
+                                    { <img src="@a.PetImageUrl" alt="@a.PetName"> }
+                                    else
+                                    { @(a.PetSpecies?.ToLower() switch{"dog"=>"🐕","cat"=>"🐈",_=>"🐾"}) }
+                                </div>
+                                <div>
+                                    @if (!string.IsNullOrEmpty(a.PetName))
+                                    {<div class="t-name">@a.PetName
+                                        @if(!string.IsNullOrEmpty(a.PetSpecies))
+                                        {<span style="color:var(--muted);font-size:.76rem;">(@a.PetSpecies)</span>}
+                                    </div>}
+                                    <div class="t-sub">
+                                        👤 @(a.UserFullName ?? "—")
+                                        @if (!string.IsNullOrEmpty(a.UserPhone))
+                                        {<span> · @a.UserPhone</span>}
+                                    </div>
+                                </div>
+                            </div>
+                        </td>
+
+                        <!-- Doctor -->
+                        <td>
+                           @if (a.Status == "PendingClinicAssignment")
+{
+    <span style="font-size:.76rem;color:#9b6000;font-weight:800;">
+        ⏳ To be assigned
+    </span>
+}
+                            else if (!string.IsNullOrEmpty(a.DoctorName))
+                            {
+                                <div style="font-weight:800;font-size:.84rem;">Dr. @a.DoctorName</div>
+                                @if (!string.IsNullOrEmpty(a.DoctorSpecialization))
+                                {<div class="t-sub">@a.DoctorSpecialization</div>}
+                            }
+                            else
+                            {<span style="color:var(--muted);">—</span>}
+                        </td>
+
+                        <!-- Service -->
+                        <td style="font-weight:800;font-size:.84rem;">
+                            @(a.ServiceName ?? "General")
+                            @if (a.UrgencyLevel == "Urgent")
+                            {<div style="font-size:.7rem;color:#e07b3c;font-weight:900;">🔴 Urgent</div>}
+                        </td>
+
+                        <!-- Status badge -->
+                        <td>
+                            @{
+                              var (badge, badgeCss) = a.Status switch {
+    "PendingPaymentVerification" => ("📱 Waiting Waffy","s-pend-c"),
+    "PendingClinicAssignment"    => ("⏳ Need Assignment","s-pend-c"),
+    "PendingDoctorApproval"      => ("👨‍⚕️ With Doctor","s-pend-d"),
+    "Confirmed"                  => ("✅ Confirmed","s-confirmed"),
+    "Completed"                  => ("🏁 Completed","s-completed"),
+    "Cancelled"                  => ("❌ Cancelled","s-cancelled"),
+    "Rejected"                   => ("❌ Rejected","s-cancelled"),
+    "NoShow"                     => ("🚫 No-Show","s-noshow"),
+    _                            => (a.Status,"s-pending")
+};
+                            }
+                            <span class="status @badgeCss" style="font-size:.74rem;">@badge</span>
+                        </td>
+
+                        <!-- Deposit chip -->
+                      <!-- Deposit -->
+<td>
+    @if (a.DepositPaid && a.DepositReturned)
+    {
+        <span class="dep-chip dep-ok">✅ Returned</span>
+    }
+    else if (a.DepositPaid && a.DepositPayMethod == "CliQ")
+    {
+        <span class="dep-chip dep-ok">📱 CliQ · Paid</span>
+    }
+    else if (a.DepositPaid && a.DepositPayMethod == "Wallet")
+    {
+        <span class="dep-chip dep-ok">💳 Wallet · Paid</span>
+    }
+    else if (a.DepositPayMethod == "CliQ" && !a.DepositPaid)
+    {
+        <div>
+            <span class="dep-chip dep-cliq-pending">📱 CliQ · Pending</span>
+            
+        </div>
+    }
+    else
+    {
+        <span style="font-size:.74rem;color:var(--muted);">—</span>
+    }
+</td>
+                        <!-- Actions -->
+                        <td>
+                            <div class="act-row">
+
+                                @* Details button — always visible *@
+                                <button type="button" class="btn btn-outline btn-sm"
+                                        onclick="openDetails(@a.Id)" title="View details">
+                                    👁
+                                </button>
+
+                                @* Clinic approval actions — ONLY for "Any Doctor" bookings *@
+                                @if (a.Status == "PendingClinicAssignment" && a.DepositPaid)
+{
+    <button type="button" class="btn btn-primary btn-sm"
+            onclick="openAssignModal(@a.Id,'@a.AppointmentDate.ToString("yyyy-MM-dd")')"
+            title="Assign doctor">
+        👨‍⚕️ Assign
+    </button>
+
+    <button type="button" class="btn btn-red btn-sm"
+            onclick="openRejectModal(@a.Id,'@petNameE')"
+            title="Reject">
+        ❌
+    </button>
+}
+
+@if (a.Status == "PendingPaymentVerification")
+{
+     <span style="font-size:.7rem;font-weight:800;color:#9b6000;
+                 background:#fff8e1;padding:3px 7px;border-radius:7px;
+                 border:1px solid #fde68a;white-space:nowrap;">
+        📱 Waiting Waffy
+    </span>
+}
+
+                                @* Confirmed: attendance tracking *@
+                              @* Confirmed — الادمن يشوف فقط، التأكيد والغياب من صلاحية الطبيب *@
+else if (a.Status == "Confirmed")
+{
+    <span style="font-size:.72rem;font-weight:800;color:var(--gd);
+                 background:var(--gp);padding:3px 8px;border-radius:8px;
+                 border:1px solid var(--b2);white-space:nowrap;">
+        ✅ Confirmed
+    </span>
+}
+
+
+                            </div>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+</div>
+</main>
+</div>
+
+<!-- ═══════════════════════════════
+     DETAILS MODAL
+═══════════════════════════════ -->
+<div class="modal-overlay" id="detailsModal">
+<div class="modal det-modal">
+    <div class="modal-header">
+        <div class="modal-title" id="detTitle">📅 Appointment Details</div>
+        <button class="modal-close" type="button" onclick="closeModal('detailsModal')">✕</button>
+    </div>
+
+    <div class="modal-body">
+        <div class="det-hero">
+            <div class="det-hero-img" id="detImg">🐾</div>
+            <div>
+                <div style="font-family:'Fredoka',sans-serif;font-size:1.05rem;font-weight:700;color:var(--gd);" id="detPetName">—</div>
+                <div style="font-size:.76rem;color:#5f7430;font-weight:700;" id="detPetSpecies">—</div>
+            </div>
+        </div>
+
+        <div class="det-sec">
+            <div class="det-sec-title">👤 Owner Information</div>
+            <div class="det-row"><div class="det-lbl">Name</div><div class="det-val" id="detOwner">—</div></div>
+            <div class="det-row"><div class="det-lbl">Phone</div><div class="det-val" id="detPhone">—</div></div>
+        </div>
+
+        <div class="det-sec" style="border-top:1px solid var(--line);">
+            <div class="det-sec-title">📅 Appointment Details</div>
+            <div class="det-row"><div class="det-lbl">Date</div><div class="det-val" id="detDate">—</div></div>
+            <div class="det-row"><div class="det-lbl">Time</div><div class="det-val" id="detTime">—</div></div>
+            <div class="det-row"><div class="det-lbl">Doctor</div><div class="det-val" id="detDoctor">—</div></div>
+            <div class="det-row"><div class="det-lbl">Service</div><div class="det-val" id="detService">—</div></div>
+            <div class="det-row"><div class="det-lbl">Urgency</div><div class="det-val" id="detUrgency">—</div></div>
+            <div class="det-row"><div class="det-lbl">Status</div><div class="det-val" id="detStatus">—</div></div>
+        </div>
+
+        <div class="det-sec" style="border-top:1px solid var(--line);">
+            <div class="det-sec-title">💳 Deposit</div>
+            <div class="det-row">
+                <div class="det-lbl">Method</div>
+                <div class="det-val" id="detDepMethod">—</div>
+            </div>
+            <div class="det-row">
+                <div class="det-lbl">Status</div>
+                <div class="det-val" id="detDepStatus">—</div>
+            </div>
+        </div>
+
+        <div id="detReasonSection" class="det-sec" style="border-top:1px solid var(--line);display:none;">
+            <div class="det-sec-title">📝 Reason</div>
+            <div style="font-size:.82rem;font-weight:700;color:var(--text);" id="detReason">—</div>
+        </div>
+    </div>
+
+    <div class="modal-footer">
+        <button class="btn btn-outline" onclick="closeModal('detailsModal')">Close</button>
+    </div>
+</div>
+</div>
+<!-- ═══════════════════════════════
+     ASSIGN DOCTOR MODAL
+═══════════════════════════════ -->
+<div class="modal-overlay" id="assignModal">
+<div class="modal" style="max-width:500px;max-height:88vh;display:flex;flex-direction:column;overflow:hidden;">
+    <div class="modal-header">
+       <div class="modal-title">👨‍⚕️ Assign Doctor</div>
+        <button class="modal-close" type="button" onclick="closeModal('assignModal')">✕</button>
+    </div>
+    <div class="modal-body" style="overflow-y:auto;flex:1;padding:1.2rem;">
+        <div style="background:var(--gp);border:1px solid var(--b2);border-radius:10px;
+                    padding:8px 12px;margin-bottom:12px;font-size:.8rem;font-weight:700;color:#5f7430;">
+           ✅ Select an available doctor. The appointment will then be sent to the doctor for approval.
+        </div>
+        <div id="doctorList"></div>
+    </div>
+    <form asp-controller="ClinicAdmin" asp-action="ApproveAndAssign" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="appointmentId" id="assignApptId">
+        <input type="hidden" name="assignedDoctorId" id="assignDoctorId" value="0">
+        <div class="modal-footer">
+            <button type="button" class="btn btn-outline" onclick="closeModal('assignModal')">Cancel</button>
+            <button type="submit" id="assignBtn" class="btn btn-primary" disabled>✅ Confirm Assignment</button>
+        </div>
+    </form>
+</div>
+</div>
+
+<!-- ═══════════════════════════════
+     REJECT MODAL
+═══════════════════════════════ -->
+<div class="modal-overlay" id="rejectModal">
+<div class="modal confirm-modal">
+    <div class="modal-header">
+        <div class="modal-title">❌ Reject Appointment</div>
+        <button class="modal-close" type="button" onclick="closeModal('rejectModal')">✕</button>
+    </div>
+    <form asp-controller="ClinicAdmin" asp-action="RejectAppointment" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="id" id="rejectId">
+        <div class="modal-body" style="padding:1.4rem;">
+            <div class="c-icon">❌</div>
+            <div class="c-title">Reject Appointment?</div>
+          <div class="c-msg" id="rejectMsg">
+    If allowed by the 24-hour rule, Waffy will return the deposit to the patient.
+</div>
+            <select name="reason" class="c-select">
+                <option value="No available doctors">No available doctors</option>
+                <option value="Fully booked">Fully booked</option>
+                <option value="Outside working hours">Outside working hours</option>
+                <option value="Service not available">Service not available</option>
+                <option value="Other">Other</option>
+            </select>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-outline" onclick="closeModal('rejectModal')">Back</button>
+            <button type="submit" class="btn btn-red">❌ Confirm Reject</button>
+        </div>
+    </form>
+</div>
+</div>
+
+
+
+
+<script>
+// Doctors data
+const DOCTORS = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
+    Model.AvailableDoctors.Select(d => new {
+        id       = d.IdDoctor,
+        name     = d.FullName,
+        spec     = d.Specialization ?? "Veterinary",
+        days     = d.WorkingDays ?? "",
+        maxDaily = d.MaxDailyAppointments.GetValueOrDefault(12),
+        avail    = d.IsAvailable.GetValueOrDefault(true)
+    })
+));
+const COUNTS = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
+    Model.DoctorAppointmentCounts
+));
+
+// Modal helpers
+function closeModal(id){ document.getElementById(id)?.classList.remove('open'); }
+document.querySelectorAll('.modal-overlay').forEach(o =>
+    o.addEventListener('click', e => { if(e.target===o) o.classList.remove('open'); })
+);
+
+// ── Details Modal ─────────────────────────────────────────────────────
+function openDetails(id) {
+    const row = document.querySelector(`#apptTbody tr[data-id="${id}"]`);
+    if (!row) return;
+    const d = row.dataset;
+
+    // Pet hero
+    const imgEl = document.getElementById('detImg');
+    imgEl.innerHTML = d.petimg
+        ? `<img src="${d.petimg}" style="width:100%;height:100%;object-fit:cover;" alt="${d.petname}">`
+        : (d.petspecies==='dog'?'🐕':d.petspecies==='cat'?'🐈':'🐾');
+    document.getElementById('detPetName').textContent    = d.petname || 'No pet selected';
+    document.getElementById('detPetSpecies').textContent = d.petspecies || '—';
+
+    // Owner
+    document.getElementById('detOwner').textContent = d.ownername || '—';
+    document.getElementById('detPhone').textContent  = d.ownerphone || '—';
+
+    // Appointment
+    document.getElementById('detDate').textContent   = d.date || '—';
+    document.getElementById('detTime').textContent   = d.time + (d.endtime ? ` – ${d.endtime}` : '');
+    document.getElementById('detDoctor').textContent = d.docname
+        ? `Dr. ${d.docname}${d.docspec ? ` · ${d.docspec}` : ''}`
+       : (d.status === 'PendingClinicAssignment' ? 'To be assigned by clinic' : '—');
+    document.getElementById('detService').textContent  = d.service || 'General';
+    document.getElementById('detUrgency').innerHTML    = d.urgency === 'Urgent'
+        ? '<span style="color:#e07b3c;font-weight:900;">🔴 Urgent</span>'
+        : '<span style="color:var(--gd);font-weight:800;">🟢 Normal</span>';
+    document.getElementById('detStatus').textContent   = d.status || '—';
+
+    // Deposit
+    document.getElementById('detDepMethod').textContent = d.depositmethod || '—';
+    const depPaid = d.depositpaid === '1';
+    document.getElementById('detDepStatus').innerHTML = depPaid
+        ? '<span style="color:var(--gd);font-weight:900;">✅ Paid</span>'
+        : (d.depositmethod === 'CliQ'
+            ? '<span style="color:#9b6000;font-weight:900;">⏳ CliQ Pending</span>'
+            : '<span style="color:var(--muted);">Not paid</span>');
+
+    // Reason
+    const rsec = document.getElementById('detReasonSection');
+    if (d.reason) {
+        document.getElementById('detReason').textContent = d.reason;
+        rsec.style.display = 'block';
+    } else {
+        rsec.style.display = 'none';
+    }
+
+    document.getElementById('detTitle').textContent = d.petname
+        ? `📅 ${d.petname}'s Appointment`
+        : '📅 Appointment Details';
+
+    document.getElementById('detailsModal').classList.add('open');
+}
+
+// ── Assign Doctor Modal ───────────────────────────────────────────────
+let selDocId = 0;
+function openAssignModal(apptId, apptDate) {
+    document.getElementById('assignApptId').value = apptId;
+    selDocId = 0;
+    document.getElementById('assignDoctorId').value = 0;
+    document.getElementById('assignBtn').disabled = true;
+
+    const dayOfWeek = new Date(apptDate + 'T00:00:00').getDay();
+    let html = '';
+
+    if (!DOCTORS || DOCTORS.length === 0) {
+        document.getElementById('doctorList').innerHTML =
+            '<div style="color:var(--muted);padding:1rem;font-weight:700;">No doctors registered in this clinic.</div>';
+        document.getElementById('assignModal').classList.add('open');
+        return;
+    }
+
+    DOCTORS.forEach(doc => {
+        const wdays = doc.days ? doc.days.split(',').map(x => parseInt(x.trim())) : [];
+        const worksToday = wdays.length === 0 || wdays.includes(dayOfWeek);
+        const cnt  = COUNTS[doc.id] || 0;
+        const full = cnt >= doc.maxDaily;
+        const ok   = worksToday && !full && doc.avail;
+
+        const avHtml = ok
+            ? `<span class="av-ok">🟢 Available · ${cnt}/${doc.maxDaily} today</span>`
+            : !worksToday ? `<span class="av-warn">📅 Day off</span>`
+            : full        ? `<span class="av-no">🔴 Full (${cnt}/${doc.maxDaily})</span>`
+            :               `<span class="av-no">❌ Unavailable</span>`;
+
+        html += `
+        <div class="assign-card ${ok ? '' : 'disabled'}" id="adc${doc.id}"
+             onclick="${ok ? `selDoc(${doc.id})` : ''}">
+            <div style="width:40px;height:40px;border-radius:50%;background:var(--gp);
+                        display:flex;align-items:center;justify-content:center;
+                        font-family:'Fredoka',sans-serif;font-size:.95rem;
+                        font-weight:700;color:var(--gd);flex-shrink:0;">
+                ${doc.name.split(' ').slice(0,2).map(w=>w[0]).join('').toUpperCase()}
+            </div>
+            <div style="flex:1;">
+                <div style="font-weight:900;font-size:.88rem;">Dr. ${doc.name}</div>
+                <div style="font-size:.73rem;color:var(--muted);font-weight:700;">${doc.spec}</div>
+                ${avHtml}
+            </div>
+        </div>`;
+    });
+
+    document.getElementById('doctorList').innerHTML = html ||
+        '<div style="color:var(--muted);padding:1rem;font-weight:700;">No available doctors for this slot.</div>';
+    document.getElementById('assignModal').classList.add('open');
+}
+
+function selDoc(id) {
+    document.querySelectorAll('.assign-card').forEach(c => c.classList.remove('sel'));
+    document.getElementById(`adc${id}`)?.classList.add('sel');
+    selDocId = id;
+    document.getElementById('assignDoctorId').value = id;
+    document.getElementById('assignBtn').disabled = false;
+}
+
+// ── Reject Modal ──────────────────────────────────────────────────────
+function openRejectModal(id, name) {
+    document.getElementById('rejectId').value = id;
+    document.getElementById('rejectMsg').textContent =
+        `Reject ${name || 'this'} appointment? If allowed by the 24-hour rule, Waffy will return the deposit to the patient.`;
+    document.getElementById('rejectModal').classList.add('open');
+}
+
+
+// ── Table Filter ──────────────────────────────────────────────────────
+function filterTable() {
+    const q   = (document.getElementById('searchInput')?.value ?? '').toLowerCase();
+    const doc = (document.getElementById('docFilter')?.value   ?? '').toLowerCase();
+    let vis = 0;
+    document.querySelectorAll('#apptTbody tr').forEach(r => {
+        const ok = (!q   || (r.dataset.search ?? '').includes(q)) &&
+                   (!doc || (r.dataset.doctor ?? '').toLowerCase().includes(doc));
+        r.style.display = ok ? '' : 'none';
+        if (ok) vis++;
+    });
+    const lbl = document.getElementById('countLabel');
+    if (lbl) lbl.textContent = vis + ' result(s)';
+}
+
+// ── Sidebar ───────────────────────────────────────────────────────────
+function toggleSidebar(){const sb=document.getElementById("sidebar"),ov=document.getElementById("sidebarOverlay"),sh=document.getElementById("waShell");if(window.innerWidth<=992){sb?.classList.toggle("mob-open");ov?.classList.toggle("show");document.body.classList.toggle("sidebar-open")}else{sh?.classList.toggle("mini")}}
+function closeSidebar(){document.getElementById("sidebar")?.classList.remove("mob-open");document.getElementById("sidebarOverlay")?.classList.remove("show");document.body.classList.remove("sidebar-open");}
+document.addEventListener("DOMContentLoaded",()=>{
+    document.querySelectorAll(".wa-sb .sb-row").forEach(r=>r.addEventListener("click",()=>{if(window.innerWidth<=992)closeSidebar()}));
+    window.addEventListener("resize",()=>{if(window.innerWidth>992)closeSidebar()});
+});
+</script>
+</body>
+</html>
